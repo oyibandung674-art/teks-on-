@@ -11,23 +11,23 @@
   <style>
     :root {
       --notch-bg: rgba(250, 250, 252, 0.94);
-      --notch-border: rgba(15, 23, 42, 0.08);
-      --notch-text: #111827;
-      --notch-muted: #6b7280;
+      --notch-border: rgba(15, 23, 42, 0.09);
+      --notch-text: #0f172a;
+      --notch-muted: #64748b;
       --notch-hover: rgba(15, 23, 42, 0.06);
-      --notch-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+      --notch-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.18), 0 4px 14px -2px rgba(15, 23, 42, 0.08);
       --accent-blue: #2563eb;
       --accent-green: #16a34a;
-      --notch-width: 440px;
+      --notch-width: 450px;
     }
 
     body.dark-notch {
-      --notch-bg: rgba(20, 22, 28, 0.90);
+      --notch-bg: rgba(18, 20, 25, 0.94);
       --notch-border: rgba(255, 255, 255, 0.12);
       --notch-text: #f8fafc;
       --notch-muted: #94a3b8;
       --notch-hover: rgba(255, 255, 255, 0.10);
-      --notch-shadow: 0 18px 42px -8px rgba(0, 0, 0, 0.52), 0 4px 14px -2px rgba(0, 0, 0, 0.35);
+      --notch-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.6), 0 4px 16px -2px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -47,16 +47,16 @@
       user-select: none;
     }
 
-    /* =========================================
-       NOTCH CONTAINER (TOP-CENTER FLOATING)
-    ========================================= */
+    /* =========================================================
+       TOP-CENTER FLOATING NOTCH (NOTCH AI AESTHETIC)
+    ========================================================= */
     .notch-shell {
       position: fixed;
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 50;
-      width: min(var(--notch-width), 94vw);
+      z-index: 60;
+      width: min(var(--notch-width), 95vw);
       background: var(--notch-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -65,29 +65,56 @@
       border-radius: 0 0 18px 18px;
       box-shadow: var(--notch-shadow);
       color: var(--notch-text);
-      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.25s ease,
-                  background 0.25s ease;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
     }
 
     .notch-shell.expanded {
-      width: min(680px, 95vw);
+      width: min(680px, 96vw);
     }
 
-    .notch-shell.pulse-highlight {
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45), var(--notch-shadow);
+    /* Mode Mini (Zero-chrome untuk Floating Window HP Oppo/Xiaomi/Samsung) */
+    body.mini-mode {
+      background: #0f172a;
+    }
+    body.mini-mode .studio-stage,
+    body.mini-mode .bottom-dock,
+    body.mini-mode .camera-stage,
+    body.mini-mode .camera-controls,
+    body.mini-mode .collapsed-pill {
+      display: none !important;
+    }
+    body.mini-mode .notch-shell {
+      position: fixed;
+      inset: 0;
+      left: 0;
+      transform: none;
+      width: 100% !important;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+    }
+    body.mini-mode #compactBody {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    body.mini-mode .prompter-viewport {
+      flex: 1;
+      height: auto;
     }
 
-    /* Collapsed Pill */
     .collapsed-pill {
       position: fixed;
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 50;
+      z-index: 60;
       background: var(--notch-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--notch-border);
       border-top: none;
       border-radius: 0 0 14px 14px;
@@ -100,16 +127,9 @@
       display: none;
       align-items: center;
       gap: 6px;
-      transition: transform 0.2s ease;
     }
 
-    .collapsed-pill:hover {
-      transform: translateX(-50%) translateY(1px);
-    }
-
-    /* Action buttons inside Notch */
     .notch-icon-btn {
-      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -129,63 +149,96 @@
     }
 
     .notch-icon-btn.active {
-      background: rgba(37, 99, 235, 0.12);
+      background: rgba(37, 99, 235, 0.15);
       color: var(--accent-blue);
     }
 
-    .notch-icon-btn.mic-live {
-      background: rgba(37, 99, 235, 0.14);
-      color: var(--accent-blue);
-    }
-
-    /* Hover Tooltip */
-    .notch-icon-btn[data-tooltip]:hover::after {
-      content: attr(data-tooltip);
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 50%;
-      transform: translateX(-50%);
-      white-space: nowrap;
-      background: rgba(15, 23, 42, 0.92);
-      color: #f8fafc;
+    .mode-badge {
       font-size: 11px;
-      font-weight: 500;
-      padding: 4px 8px;
-      border-radius: 6px;
-      pointer-events: none;
-      z-index: 80;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+    }
+    .mode-badge.voice { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; }
+    .mode-badge.talk  { background: rgba(14, 165, 233, 0.16); color: #0369a1; }
+    .mode-badge.manual { background: rgba(22, 163, 74, 0.15); color: #15803d; }
+    body.dark-notch .mode-badge.voice { background: rgba(59, 130, 246, 0.25); color: #93c5fd; }
+    body.dark-notch .mode-badge.talk  { background: rgba(14, 165, 233, 0.25); color: #7dd3fc; }
+    body.dark-notch .mode-badge.manual { background: rgba(34, 197, 94, 0.25); color: #86efac; }
+
+    /* Mic indicator dot + mini wave */
+    .mic-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: var(--notch-hover);
+    }
+    .mic-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: background 0.2s;
+    }
+    .mic-indicator.live .mic-dot {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+    .wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 12px;
+    }
+    .wave-bar {
+      width: 2.5px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      transition: height 0.08s ease;
     }
 
-    @media (hover: none) {
-      .notch-icon-btn[data-tooltip]:hover::after {
-        display: none;
-      }
-    }
-
-    /* Teleprompter Scroll Area with Fade Mask */
+    /* =========================================================
+       TELEPROMPTER VIEWPORT & WORD-BY-WORD STYLES
+    ========================================================= */
     .prompter-viewport {
       position: relative;
-      height: 86px;
-      overflow-y: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      padding: 28px 18px 34px;
-      text-align: center;
+      height: 102px;
+      overflow: hidden;
+      touch-action: none;
       cursor: grab;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
       mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
     }
-
-    .prompter-viewport::-webkit-scrollbar {
-      display: none;
-    }
-
     .prompter-viewport:active {
       cursor: grabbing;
     }
 
-    .prompter-content {
+    /* Subtle left/right reading guide indicator at center line */
+    .guide-left, .guide-right {
+      position: absolute;
+      top: 44%;
+      width: 8px;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.55);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .guide-left { left: 6px; }
+    .guide-right { right: 6px; }
+
+    .prompter-track {
+      position: relative;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      padding: 38px 22px 54px;
+      text-align: center;
       font-size: 16px;
       line-height: 1.55;
       font-weight: 500;
@@ -193,35 +246,46 @@
       word-break: break-word;
     }
 
-    .prompter-content p,
-    .prompter-content div {
+    .prompter-track p,
+    .prompter-track div {
       margin: 0 0 10px 0;
     }
 
-    .prompter-content .voice-word {
-      transition: color 0.18s ease, background 0.18s ease;
+    /* Clickable word spans */
+    .tp-word {
+      display: inline;
       border-radius: 4px;
-      padding: 0 1px;
+      padding: 1px 2px;
+      cursor: pointer;
+      transition: opacity 0.18s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .tp-word:hover {
+      background: rgba(37, 99, 235, 0.09);
     }
 
-    .prompter-content .voice-word.spoken {
-      opacity: 0.45;
+    /* Voice Mode Word States */
+    .prompter-track.voice-mode .tp-word.word-read {
+      opacity: 0.35;
     }
-
-    .prompter-content .voice-word.current {
-      background: rgba(37, 99, 235, 0.18);
-      color: var(--accent-blue);
+    .prompter-track.voice-mode .tp-word.word-current {
       opacity: 1;
+      background: rgba(37, 99, 235, 0.14);
+      border-bottom: 2px solid #2563eb;
+      color: var(--notch-text);
+    }
+    body.dark-notch .prompter-track.voice-mode .tp-word.word-current {
+      background: rgba(96, 165, 250, 0.24);
+      border-bottom: 2px solid #60a5fa;
+      color: #ffffff;
     }
 
-    /* Reactive Talk Dots */
+    /* Animated 4-dot Talk wave */
     .talk-dots {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      height: 14px;
+      height: 12px;
     }
-
     .talk-dot {
       width: 3.5px;
       height: 4px;
@@ -230,12 +294,39 @@
       transition: height 0.08s ease;
     }
 
-    /* =========================================
+    /* Voice Diagnostic / Simulation Banner */
+    .voice-banner {
+      display: none;
+      margin: 0 10px 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--notch-text);
+    }
+
+    /* Mini Mode Bottom Control Bar inside Notch */
+    .mini-controls-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--notch-border);
+      background: var(--notch-hover);
+    }
+    body.mini-mode .mini-controls-bar {
+      display: flex;
+    }
+
+    /* =========================================================
        EXPANDED RICH TEXT EDITOR
-    ========================================= */
+    ========================================================= */
     .editor-area {
-      max-height: min(46vh, 320px);
-      min-height: 150px;
+      max-height: min(44vh, 300px);
+      min-height: 140px;
       overflow-y: auto;
       padding: 12px 18px 16px;
       font-size: 14.5px;
@@ -245,14 +336,12 @@
       user-select: text;
       -webkit-user-select: text;
     }
-
     .editor-area:empty::before {
       content: "Tulis atau tempel naskah presentasi Anda di sini...";
       color: var(--notch-muted);
       pointer-events: none;
     }
 
-    /* Floating Dark Mini Formatting Toolbar */
     .floating-fmt-bar {
       position: fixed;
       z-index: 95;
@@ -263,10 +352,9 @@
       color: #f8fafc;
       padding: 4px;
       border-radius: 9px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
       transform: translate(-50%, -100%);
     }
-
     .fmt-btn {
       width: 28px;
       height: 26px;
@@ -279,39 +367,32 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, color 0.15s ease;
     }
-
-    .fmt-btn:hover,
-    .fmt-btn.active {
-      background: rgba(255, 255, 255, 0.18);
+    .fmt-btn:hover, .fmt-btn.active {
+      background: rgba(255, 255, 255, 0.2);
       color: #ffffff;
     }
 
-    /* =========================================
-       SETTINGS POPOVER (FAITHFUL TO NOTCH AI)
-    ========================================= */
+    /* =========================================================
+       SETTINGS POPOVER
+    ========================================================= */
     .settings-popover {
       position: fixed;
       top: 12px;
-      z-index: 65;
-      width: 278px;
-      max-width: 92vw;
+      z-index: 75;
+      width: 300px;
+      max-width: 94vw;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
       background: var(--notch-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--notch-border);
       border-radius: 16px;
       box-shadow: var(--notch-shadow);
       color: var(--notch-text);
       padding: 14px;
       display: none;
-      animation: popIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .segmented-control {
@@ -322,7 +403,6 @@
       padding: 3px;
       border-radius: 10px;
     }
-
     .seg-btn {
       border: none;
       background: transparent;
@@ -334,30 +414,13 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+    .seg-btn.active-manual { background: #dcfce7; color: #15803d; }
+    .seg-btn.active-talk   { background: #e0f2fe; color: #0369a1; }
+    .seg-btn.active-voice  { background: #dbeafe; color: #1d4ed8; }
+    body.dark-notch .seg-btn.active-manual { background: rgba(22, 163, 74, 0.28); color: #4ade80; }
+    body.dark-notch .seg-btn.active-talk   { background: rgba(14, 165, 233, 0.28); color: #38bdf8; }
+    body.dark-notch .seg-btn.active-voice  { background: rgba(37, 99, 235, 0.32); color: #60a5fa; }
 
-    .seg-btn.active-manual {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .seg-btn.active-talk,
-    .seg-btn.active-voice {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    body.dark-notch .seg-btn.active-manual {
-      background: rgba(22, 163, 74, 0.25);
-      color: #4ade80;
-    }
-
-    body.dark-notch .seg-btn.active-talk,
-    body.dark-notch .seg-btn.active-voice {
-      background: rgba(37, 99, 235, 0.3);
-      color: #60a5fa;
-    }
-
-    /* Range Slider Styling */
     input[type="range"].clean-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -367,7 +430,6 @@
       background: var(--notch-hover);
       outline: none;
     }
-
     input[type="range"].clean-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -376,30 +438,36 @@
       border-radius: 50%;
       background: var(--notch-text);
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
     }
 
-    /* =========================================
-       CAMERA BACKGROUND & STUDIO WORKSPACE
-    ========================================= */
-    .camera-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      background: #09090b;
-      display: none;
-    }
-
-    .camera-stage video {
+    .meter-track {
+      position: relative;
       width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--notch-hover);
+      overflow: hidden;
+    }
+    .meter-fill {
       height: 100%;
-      object-fit: cover;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #3b82f6);
+      transition: width 0.06s linear;
+    }
+    .meter-threshold {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ef4444;
+      pointer-events: none;
     }
 
-    .camera-stage video.mirrored {
-      transform: scaleX(-1);
-    }
-
+    /* =========================================================
+       WORKSPACES: STUDIO & OPTIONAL CAMERA IN-APP
+    ========================================================= */
     .studio-stage {
       position: fixed;
       inset: 0;
@@ -408,30 +476,100 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 150px 20px 100px;
+      padding: 165px 16px 96px;
       overflow-y: auto;
     }
 
-    /* Bottom Floating Dock */
+    .camera-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: #09090b;
+      display: none;
+    }
+    .camera-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .camera-stage video.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .countdown-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .countdown-num {
+      font-size: 96px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .camera-controls {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: 96vw;
+    }
+    .camera-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: blinkRec 1s infinite;
+    }
+    @keyframes blinkRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    /* Bottom Dock */
     .bottom-dock {
       position: fixed;
-      bottom: 18px;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 45;
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.88);
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(15, 23, 42, 0.08);
       border-radius: 999px;
-      padding: 6px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
-      max-width: 95vw;
+      padding: 5px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15);
+      max-width: 96vw;
+      overflow-x: auto;
     }
-
     .dock-btn {
       display: inline-flex;
       align-items: center;
@@ -439,409 +577,411 @@
       border: none;
       background: transparent;
       color: #334155;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 9px 14px;
+      padding: 8px 12px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
-
-    .dock-btn:hover {
-      background: rgba(15, 23, 42, 0.06);
-      color: #0f172a;
-    }
-
     .dock-btn.active {
       background: #0f172a;
       color: #ffffff;
     }
-
-    /* Camera Controls Bar */
-    .camera-controls {
-      position: fixed;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 45;
-      display: none;
-      align-items: center;
-      gap: 12px;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+    .dock-btn.highlight {
+      background: #2563eb;
       color: #ffffff;
     }
-
-    .rec-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #ef4444;
-      animation: blinkRec 1s infinite;
+    .dock-btn.highlight:hover {
+      background: #1d4ed8;
     }
 
-    @keyframes blinkRec {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    /* Toast Notification */
+    /* Toast & Modals */
     .toast-box {
       position: fixed;
-      bottom: 86px;
+      bottom: 145px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
+      transform: translateX(-50%) translateY(14px);
       z-index: 100;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       color: #f8fafc;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
-      padding: 9px 16px;
+      padding: 8px 16px;
       border-radius: 999px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.24s ease;
-      max-width: 90vw;
+      transition: all 0.22s ease;
+      max-width: 92vw;
       text-align: center;
     }
-
     .toast-box.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Modal Backdrop */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.5);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-
     .modal-card {
       background: #ffffff;
       color: #0f172a;
       width: 100%;
       max-width: 480px;
-      max-height: 85vh;
+      max-height: 86vh;
       overflow-y: auto;
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.28);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.3);
+    }
+
+    /* Hidden HiDPI PiP Canvas & Video */
+    #pipCanvas, #pipVideo {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
 
-  <!-- =========================================================
-       1. COLLAPSED NOTCH PILL
-  ========================================================= -->
+  <!-- Hidden HiDPI Canvas + Video for Universal Mobile & Desktop PiP -->
+  <canvas id="pipCanvas" width="760" height="280"></canvas>
+  <video id="pipVideo" playsinline muted autoplay></video>
+
+  <!-- 1. COLLAPSED NOTCH PILL -->
   <button id="collapsedPill" class="collapsed-pill" aria-label="Tampilkan Notch">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-    <span>Show Notch</span>
+    <span>Tampilkan Notch</span>
   </button>
 
-  <!-- =========================================================
-       2. FLOATING TOP-CENTER NOTCH (TELEPROMPTER & EDITOR)
-  ========================================================= -->
+  <!-- 2. FLOATING TOP-CENTER NOTCH -->
   <section id="notchShell" class="notch-shell" aria-label="Notch Teleprompter">
-    <!-- Compact Top Action Bar -->
-    <div id="compactHeader" class="flex items-center justify-between px-3 pt-2 pb-1">
-      <div class="flex items-center gap-1">
-        <button id="btnCollapseNotch" class="notch-icon-btn" data-tooltip="Sembunyikan Notch" aria-label="Sembunyikan Notch">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    <!-- Top Control Bar -->
+    <div class="flex items-center justify-between px-2.5 pt-2 pb-1 gap-1">
+      <div class="flex items-center gap-0.5">
+        <button id="btnCollapseNotch" class="notch-icon-btn" title="Sembunyikan Notch" aria-label="Sembunyikan Notch">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
-        <button id="btnPlayPause" class="notch-icon-btn" data-tooltip="Pause scrolling (Space) · ← → speed" aria-label="Play atau Pause">
+        <button id="btnPlayPause" class="notch-icon-btn" title="Mulai / Jeda (Spasi)" aria-label="Mulai atau Jeda">
           <svg id="iconPlay" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
           <svg id="iconPause" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
         </button>
-        <button id="btnResetScroll" class="notch-icon-btn" data-tooltip="Ulang dari atas (R)" aria-label="Ulang dari atas">
+        <button id="btnResetScroll" class="notch-icon-btn" title="Ulang dari awal (R)" aria-label="Ulang dari awal">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
+        <button id="btnModeBadge" type="button" class="mode-badge voice ml-1" title="Klik untuk ganti mode (Voice / Talk / Manual)">Voice</button>
       </div>
 
-      <div class="flex items-center gap-1">
-        <button id="btnToggleEditor" class="notch-icon-btn" data-tooltip="Buka Editor Naskah" aria-label="Buka Editor Naskah">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <div class="flex items-center gap-0.5">
+        <div id="micIndicator" class="mic-indicator mr-0.5" title="Status Mikrofon">
+          <span class="mic-dot"></span>
+          <div id="headerWaves" class="wave-bars">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+        </div>
+        <button id="btnToggleEditor" class="notch-icon-btn" title="Edit Naskah" aria-label="Edit Naskah">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         </button>
-        <button id="btnMicToggle" class="notch-icon-btn" data-tooltip="Mikrofon (Mode Talk / Voice)" aria-label="Toggle Mikrofon">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <button id="btnQuickFloat" class="notch-icon-btn" title="Mengambang di Atas Kamera / Zoom" aria-label="Mengambang">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="11" y="9" width="9" height="6" rx="1" fill="currentColor"/></svg>
         </button>
-        <button id="btnSettings" class="notch-icon-btn" data-tooltip="Settings" aria-label="Pengaturan">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <button id="btnSettings" class="notch-icon-btn" title="Pengaturan" aria-label="Pengaturan">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
         </button>
       </div>
     </div>
 
     <!-- COMPACT TELEPROMPTER BODY -->
     <div id="compactBody">
-      <div id="prompterViewport" class="prompter-viewport" title="Ketuk untuk jeda/lanjut, geser untuk menggulir">
-        <div id="prompterContent" class="prompter-content"></div>
+      <div id="prompterViewport" class="prompter-viewport" title="Klik kata untuk lompat · Geser untuk gulir">
+        <div class="guide-left"></div>
+        <div class="guide-right"></div>
+        <div id="prompterTrack" class="prompter-track voice-mode"></div>
+      </div>
+
+      <!-- Voice Diagnostic / Simulation Banner (muncul jika Speech API dibatasi di Preview/iframe) -->
+      <div id="voiceBanner" class="voice-banner">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="voiceBannerText" class="flex-1"></span>
+          <button id="btnSimVoice" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold text-[11px] hover:bg-blue-700 shrink-0">▶ Simulasi Baca Kata</button>
+        </div>
       </div>
 
       <!-- Micro Status Bar -->
-      <div id="microStatusBar" class="flex items-center justify-center gap-2 pb-2 px-3 text-[11px] font-medium" style="color: var(--notch-muted);">
+      <div class="flex items-center justify-center gap-2 pb-2 px-3 text-[11px] font-medium truncate" style="color: var(--notch-muted);">
         <div id="talkDots" class="talk-dots hidden">
           <span class="talk-dot"></span>
           <span class="talk-dot"></span>
           <span class="talk-dot"></span>
           <span class="talk-dot"></span>
         </div>
-        <span id="microStatusText">Manual · 98 wpm</span>
+        <span id="microStatusText" class="truncate">🎙️ Tekan Play untuk mulai Voice Tracking</span>
+      </div>
+
+      <!-- Mode Mini Controls (khusus Floating Window HP) -->
+      <div class="mini-controls-bar">
+        <div class="flex items-center gap-1.5">
+          <button id="btnMiniSpeedDown" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold" style="background: var(--notch-bg);">− WPM</button>
+          <span id="miniSpeedLabel" class="text-xs font-semibold px-1">110</span>
+          <button id="btnMiniSpeedUp" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold" style="background: var(--notch-bg);">+ WPM</button>
+        </div>
+        <button id="btnExitMini" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">Keluar Mini</button>
       </div>
     </div>
 
-    <!-- EXPANDED RICH SCRIPT EDITOR BODY -->
+    <!-- EXPANDED RICH TEXT EDITOR BODY -->
     <div id="editorBody" class="hidden">
+      <div class="flex items-center justify-between px-4 py-1.5 border-y text-xs" style="border-color: var(--notch-border);">
+        <div class="flex items-center gap-1">
+          <button type="button" class="w-7 h-7 rounded-md font-bold hover:bg-black/10" data-cmd="bold" title="Bold">B</button>
+          <button type="button" class="w-7 h-7 rounded-md italic hover:bg-black/10" data-cmd="italic" title="Italic">I</button>
+          <button type="button" class="w-7 h-7 rounded-md underline hover:bg-black/10" data-cmd="underline" title="Underline">U</button>
+        </div>
+        <span id="editorStats" style="color: var(--notch-muted);">0 kata · ~0m 0d</span>
+      </div>
+
       <div id="scriptEditor" class="editor-area" contenteditable="true" spellcheck="false"></div>
 
-      <!-- Editor Footer + Mobile Static Format Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t text-xs" style="border-color: var(--notch-border);">
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-t text-xs" style="border-color: var(--notch-border);">
         <div class="flex items-center gap-1.5">
-          <button type="button" class="px-2 py-1 rounded-md font-bold hover:bg-black/5" data-cmd="bold" title="Bold">B</button>
-          <button type="button" class="px-2 py-1 rounded-md italic hover:bg-black/5" data-cmd="italic" title="Italic">I</button>
-          <button type="button" class="px-2 py-1 rounded-md underline hover:bg-black/5" data-cmd="underline" title="Underline">U</button>
-          <span class="mx-1 opacity-25">|</span>
-          <span id="editorStats" style="color: var(--notch-muted);">0 kata · ~0m 0d</span>
+          <button id="btnClearScript" type="button" class="px-2.5 py-1 rounded-lg font-medium hover:bg-black/5" style="color: var(--notch-muted);">Hapus</button>
+          <button id="btnResetSample" type="button" class="px-2.5 py-1 rounded-lg font-medium hover:bg-black/5" style="color: var(--notch-muted);">Naskah Contoh</button>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btnClearScript" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-black/5" style="color: var(--notch-muted);">Hapus</button>
-          <button id="btnResetSample" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium hover:bg-black/5" style="color: var(--notch-muted);">Reset Teks</button>
-          <button id="btnDoneEditor" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Mulai Baca</button>
-        </div>
+        <button id="btnDoneEditor" type="button" class="px-3.5 py-1.5 rounded-lg font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Selesai & Baca</button>
       </div>
     </div>
   </section>
 
-  <!-- =========================================================
-       3. FLOATING DARK MINI FORMATTING TOOLBAR (SELECTION)
-  ========================================================= -->
+  <!-- Floating Dark Mini Format Toolbar -->
   <div id="floatingFmtBar" class="floating-fmt-bar" role="toolbar" aria-label="Format Teks">
-    <button type="button" class="fmt-btn font-bold" data-cmd="bold" aria-label="Bold">B</button>
-    <button type="button" class="fmt-btn italic" data-cmd="italic" aria-label="Italic">I</button>
-    <button type="button" class="fmt-btn underline" data-cmd="underline" aria-label="Underline">U</button>
+    <button type="button" class="fmt-btn font-bold" data-cmd="bold">B</button>
+    <button type="button" class="fmt-btn italic" data-cmd="italic">I</button>
+    <button type="button" class="fmt-btn underline" data-cmd="underline">U</button>
   </div>
 
-  <!-- =========================================================
-       4. SETTINGS POPOVER (FAITHFUL TO NOTCH AI)
-  ========================================================= -->
+  <!-- 3. SETTINGS POPOVER -->
   <aside id="settingsPopover" class="settings-popover" aria-label="Pengaturan Teleprompter">
-    <div class="space-y-3.5 text-xs">
-      <!-- Mode Selector -->
+    <div class="space-y-3 text-xs">
       <div>
-        <div class="font-semibold mb-1.5" style="color: var(--notch-muted);">Mode</div>
+        <div class="font-semibold mb-1.5" style="color: var(--notch-muted);">Mode Gulir</div>
         <div class="segmented-control">
-          <button type="button" class="seg-btn" data-mode="voice">Voice</button>
+          <button type="button" class="seg-btn active-voice" data-mode="voice">Voice</button>
           <button type="button" class="seg-btn" data-mode="talk">Talk</button>
-          <button type="button" class="seg-btn active-manual" data-mode="manual">Manual</button>
+          <button type="button" class="seg-btn" data-mode="manual">Manual</button>
         </div>
+        <p id="modeDescription" class="mt-1.5 text-[11px] leading-snug" style="color: var(--notch-muted);">
+          Teks diam saat hening, dan maju kata demi kata persis sesuai ucapan Anda.
+        </p>
       </div>
 
-      <!-- Microphone & Voice Language (contextual) -->
-      <div id="micSection" class="space-y-2.5 hidden">
+      <!-- Voice Language + Simulasi -->
+      <div id="voiceOptionsRow" class="space-y-2 pt-2 border-t" style="border-color: var(--notch-border);">
         <div class="flex items-center justify-between gap-2">
-          <label for="micSelect" class="font-medium shrink-0" style="color: var(--notch-muted);">Microphone</label>
-          <select id="micSelect" class="w-40 truncate rounded-lg px-2 py-1 text-xs border outline-none bg-transparent" style="border-color: var(--notch-border); color: var(--notch-text);">
-            <option value="default">Default Microphone</option>
-          </select>
-        </div>
-
-        <!-- Talk Sensitivity -->
-        <div id="sensitivityRow" class="space-y-1">
-          <div class="flex items-center justify-between">
-            <span style="color: var(--notch-muted);">Sensitivitas Suara</span>
-            <span id="sensitivityVal" class="font-semibold">Sedang</span>
-          </div>
-          <input id="sensitivitySlider" type="range" min="1" max="100" value="45" class="clean-slider" />
-        </div>
-
-        <!-- Voice Language -->
-        <div id="voiceLangRow" class="flex items-center justify-between gap-2 hidden">
-          <label for="voiceLangSelect" class="font-medium" style="color: var(--notch-muted);">Bahasa</label>
+          <label for="voiceLangSelect" class="font-medium" style="color: var(--notch-muted);">Bahasa Voice</label>
           <select id="voiceLangSelect" class="rounded-lg px-2 py-1 text-xs border outline-none bg-transparent" style="border-color: var(--notch-border); color: var(--notch-text);">
-            <option value="id-ID">Indonesia (id-ID)</option>
-            <option value="en-US">English (en-US)</option>
+            <option value="id-ID">Bahasa Indonesia</option>
+            <option value="en-US">English (US)</option>
           </select>
+        </div>
+        <button id="btnSimVoiceSettings" type="button" class="w-full py-1.5 rounded-lg font-semibold text-[11px] bg-blue-600/15 text-blue-600 hover:bg-blue-600/25 transition">
+          ▶ Simulasi Baca Kata (Uji Tracking)
+        </button>
+      </div>
+
+      <!-- Talk Mic Sensitivity & Live Audio Meter -->
+      <div class="space-y-2 pt-2 border-t" style="border-color: var(--notch-border);">
+        <div class="flex items-center justify-between">
+          <span class="font-medium" style="color: var(--notch-muted);">Sensitivitas Mic (Talk)</span>
+          <span id="sensitivityVal" class="font-semibold">Sedang</span>
+        </div>
+        <input id="sensitivitySlider" type="range" min="5" max="95" value="38" class="clean-slider" />
+        <div class="meter-track">
+          <div id="meterFill" class="meter-fill"></div>
+          <div id="meterThreshold" class="meter-threshold" style="left: 38%;"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span id="micTestStatus" class="text-[10.5px]" style="color: var(--notch-muted);">Uji volume suara ruangan</span>
+          <button id="btnTestMic" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-[11px] bg-sky-600/15 text-sky-700 hover:bg-sky-600/25">Test Mic</button>
         </div>
       </div>
 
       <!-- Speed Slider -->
-      <div class="space-y-1">
+      <div class="space-y-1 pt-2 border-t" style="border-color: var(--notch-border);">
         <div class="flex items-center justify-between">
-          <span class="font-medium" style="color: var(--notch-muted);">Speed</span>
-          <span id="speedReadout" class="font-semibold">98 wpm</span>
+          <span class="font-medium" style="color: var(--notch-muted);">Kecepatan (Manual & Talk)</span>
+          <span id="speedReadout" class="font-semibold">110 wpm</span>
         </div>
-        <input id="speedSlider" type="range" min="40" max="260" step="2" value="98" class="clean-slider" />
+        <input id="speedSlider" type="range" min="30" max="250" step="5" value="110" class="clean-slider" />
       </div>
 
-      <!-- Text Size Stepper -->
-      <div class="flex items-center justify-between">
-        <span class="font-medium" style="color: var(--notch-muted);">Text size</span>
-        <div class="flex items-center gap-2">
-          <button id="btnFontMinus" type="button" class="w-7 h-7 rounded-lg font-bold flex items-center justify-center hover:bg-black/10" style="background: var(--notch-hover);">−</button>
-          <span id="fontSizeReadout" class="w-6 text-center font-semibold">16</span>
-          <button id="btnFontPlus" type="button" class="w-7 h-7 rounded-lg font-bold flex items-center justify-center hover:bg-black/10" style="background: var(--notch-hover);">+</button>
-        </div>
-      </div>
-
-      <!-- Appearance & Width -->
-      <div class="pt-2 border-t space-y-2.5" style="border-color: var(--notch-border);">
+      <!-- Text Size & Width & Theme -->
+      <div class="space-y-2 pt-2 border-t" style="border-color: var(--notch-border);">
         <div class="flex items-center justify-between">
-          <span class="font-medium" style="color: var(--notch-muted);">Tema Gelap (Dark Frosted)</span>
-          <button id="btnThemeToggle" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-[11px]" style="background: var(--notch-hover);">Off</button>
+          <span class="font-medium" style="color: var(--notch-muted);">Ukuran Teks</span>
+          <div class="flex items-center gap-2">
+            <button id="btnFontMinus" type="button" class="w-7 h-7 rounded-lg font-bold" style="background: var(--notch-hover);">−</button>
+            <span id="fontSizeReadout" class="w-7 text-center font-semibold">16</span>
+            <button id="btnFontPlus" type="button" class="w-7 h-7 rounded-lg font-bold" style="background: var(--notch-hover);">+</button>
+          </div>
         </div>
         <div class="space-y-1">
           <div class="flex items-center justify-between">
             <span class="font-medium" style="color: var(--notch-muted);">Lebar Notch</span>
-            <span id="widthReadout" class="font-semibold">440px</span>
+            <span id="widthReadout" class="font-semibold">450px</span>
           </div>
-          <input id="widthSlider" type="range" min="320" max="580" step="10" value="440" class="clean-slider" />
+          <input id="widthSlider" type="range" min="300" max="580" step="10" value="450" class="clean-slider" />
         </div>
-      </div>
-
-      <!-- Quick Actions -->
-      <div class="pt-2 border-t space-y-1" style="border-color: var(--notch-border);">
-        <button id="btnShowMeNotch" type="button" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left font-medium hover:bg-black/5">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v4h6V3"/></svg>
-          <span>Show me the Notch</span>
-        </button>
-        <div class="flex items-center justify-between gap-1">
-          <button id="btnOpenNotchFromSettings" type="button" class="flex-1 flex items-center gap-2 px-2 py-1.5 rounded-lg text-left font-medium hover:bg-black/5">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            <span>Open Notch</span>
-          </button>
-          <button id="btnOpenHelp" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium hover:bg-black/5" style="color: var(--notch-muted);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <span>Help</span>
-          </button>
+        <div class="flex items-center justify-between">
+          <span class="font-medium" style="color: var(--notch-muted);">Tema Notch</span>
+          <button id="btnThemeToggle" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-[11px]" style="background: var(--notch-hover);">Terang</button>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- =========================================================
-       5. WORKSPACE BACKDROP (STUDIO PREVIEW)
-  ========================================================= -->
+  <!-- 4. STUDIO LANDING WORKSPACE -->
   <main id="studioStage" class="studio-stage">
-    <div class="w-full max-w-xl bg-white/75 backdrop-blur-xl border border-white/80 rounded-3xl p-6 sm:p-7 shadow-xl text-slate-800">
-      <div class="flex items-center justify-between gap-3 mb-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 mb-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-            Siap untuk Laptop & HP
-          </span>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">NotchPrompt Studio</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Teleprompter melayang tepat di bawah kamera agar kontak mata selalu natural.</p>
-        </div>
+    <div class="w-full max-w-xl bg-white/85 backdrop-blur-xl border border-white rounded-3xl p-5 sm:p-6 shadow-xl text-slate-800 space-y-4">
+      <div>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+          NotchPrompt v3 · Voice Kata-per-Kata & Mengambang di Kamera Bawaan
+        </span>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Teleprompter Melayang untuk HP & Laptop</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Klik kata mana saja di Notch atas untuk melompat, atau aktifkan <b>Mengambang (PiP)</b> agar teks melayang langsung di atas <b>Kamera Bawaan HP</b>, Zoom, maupun Google Meet.
+        </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/70">
-          <div class="font-semibold text-slate-900 mb-1">1. Mode Manual</div>
-          <p class="text-slate-500 leading-relaxed">Tekan <b>Spasi</b> untuk jeda, panah <b>← →</b> atur WPM. Arahkan kursor ke Notch untuk auto-pause.</p>
+      <!-- Primary Floating Action Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="btnHeroFloatPiP" type="button" class="text-left p-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white transition shadow-md">
+          <div class="font-bold text-sm flex items-center gap-1.5">
+            <span>🪟</span> Mengambang di Atas Kamera (PiP)
+          </div>
+          <p class="text-[11.5px] text-blue-100 mt-1 leading-snug">
+            Melayang di atas Kamera Bawaan HP (Android) atau Zoom/GMeet Desktop.
+          </p>
+        </button>
+
+        <button id="btnHeroMiniMode" type="button" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition shadow-md">
+          <div class="font-bold text-sm flex items-center gap-1.5">
+            <span>📱</span> Mode Mini (Floating Window HP)
+          </div>
+          <p class="text-[11.5px] text-slate-300 mt-1 leading-snug">
+            Layar penuh khusus Notch tanpa menu untuk Jendela Mengambang Oppo/Xiaomi/Samsung.
+          </p>
+        </button>
+      </div>
+
+      <!-- Quick Mode Guide -->
+      <div class="grid grid-cols-3 gap-2 text-[11px]">
+        <div class="p-2.5 rounded-xl bg-blue-50/80 border border-blue-100">
+          <div class="font-bold text-blue-900">Voice</div>
+          <p class="text-slate-600 mt-0.5 leading-snug">Maju kata-per-kata sesuai ucapan.</p>
         </div>
-        <div class="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/60">
-          <div class="font-semibold text-blue-900 mb-1">2. Mode Talk & Voice</div>
-          <p class="text-slate-600 leading-relaxed">Teks berjalan otomatis saat Anda bicara (<b>Talk</b>) atau mengikuti kata demi kata (<b>Voice</b>).</p>
+        <div class="p-2.5 rounded-xl bg-sky-50/80 border border-sky-100">
+          <div class="font-bold text-sky-900">Talk</div>
+          <p class="text-slate-600 mt-0.5 leading-snug">Jalan saat bicara, berhenti saat diam.</p>
         </div>
-        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/60">
-          <div class="font-semibold text-emerald-900 mb-1">3. Zoom / Kamera HP</div>
-          <p class="text-slate-600 leading-relaxed">Pilih <b>Pop-out Melayang</b> untuk Zoom/GMeet, atau <b>Kamera</b> untuk rekam video & foto langsung.</p>
+        <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-100">
+          <div class="font-bold text-emerald-900">Manual</div>
+          <p class="text-slate-600 mt-0.5 leading-snug">Gulir halus 30–250 WPM (paling stabil di PiP).</p>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- =========================================================
-       6. LIVE CAMERA STAGE (VIDEO & PHOTO RECORDING)
-  ========================================================= -->
-  <section id="cameraStage" class="camera-stage" aria-label="Kamera Video dan Foto">
+  <!-- 5. OPTIONAL IN-APP CAMERA STUDIO -->
+  <section id="cameraStage" class="camera-stage" aria-label="Kamera In-App">
     <video id="cameraVideo" autoplay playsinline muted class="mirrored"></video>
     <canvas id="photoCanvas" class="hidden"></canvas>
-
-    <!-- Recording Timer Badge -->
-    <div id="recBadge" class="hidden fixed top-4 right-4 z-40 flex items-center gap-2 bg-black/65 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-semibold">
+    <div id="recBadge" class="hidden fixed top-4 right-4 z-40 flex items-center gap-2 bg-black/70 text-white px-3 py-1.5 rounded-full text-xs font-semibold">
       <span class="rec-dot"></span>
       <span id="recTimer">00:00</span>
     </div>
   </section>
 
-  <!-- Camera Floating Controls -->
-  <div id="cameraControls" class="camera-controls">
-    <button id="btnSwitchCam" type="button" class="p-2 rounded-full hover:bg-white/15 transition" title="Ganti Kamera Depan/Belakang">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>
-    </button>
-    <button id="btnMirrorCam" type="button" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-white/15 hover:bg-white/25 transition" title="Toggle Mirror">Mirror: On</button>
-    <button id="btnRecordVideo" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
-      <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
-      <span id="recBtnLabel">Rekam</span>
-    </button>
-    <button id="btnCapturePhoto" type="button" class="p-2 rounded-full bg-white text-slate-900 hover:bg-slate-200 transition" title="Ambil Foto Bersih (JPG)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-    </button>
+  <div id="countdownOverlay" class="countdown-overlay">
+    <div id="countdownNum" class="countdown-num">3</div>
   </div>
 
-  <!-- =========================================================
-       7. BOTTOM FLOATING STUDIO DOCK
-  ========================================================= -->
-  <nav class="bottom-dock" aria-label="Mode Workspace">
-    <button id="dockStudio" type="button" class="dock-btn active">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-      <span>Studio</span>
-    </button>
-    <button id="dockCamera" type="button" class="dock-btn">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-      <span>Kamera Video & Foto</span>
-    </button>
-    <button id="dockPip" type="button" class="dock-btn">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="9" width="8" height="6" rx="1" fill="currentColor"/></svg>
-      <span>Pop-out Zoom/GMeet</span>
-    </button>
+  <div id="cameraControls" class="camera-controls">
+    <div class="camera-bar">
+      <button id="btnSwitchCam" type="button" class="p-2 rounded-full hover:bg-white/15" title="Ganti Kamera">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button id="btnMirrorCam" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/15">Mirror: On</button>
+      <button id="btnRecordVideo" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+        <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+        <span id="recBtnLabel">Rekam</span>
+      </button>
+      <button id="btnCapturePhoto" type="button" class="p-2 rounded-full bg-white text-slate-900" title="Ambil Foto">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      </button>
+      <button id="btnOpenGallery" type="button" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white">Galeri (<span id="galleryCount">0</span>)</button>
+    </div>
+  </div>
+
+  <!-- 6. BOTTOM FLOATING DOCK -->
+  <nav class="bottom-dock" aria-label="Navigasi Utama">
+    <button id="dockStudio" type="button" class="dock-btn active">Kanvas</button>
+    <button id="dockFloat" type="button" class="dock-btn highlight">🪟 Mengambang (PiP)</button>
+    <button id="dockMini" type="button" class="dock-btn">📱 Mode Mini</button>
+    <button id="dockCamera" type="button" class="dock-btn">Kamera In-App</button>
   </nav>
 
-  <!-- =========================================================
-       8. HELP & PIP FALLBACK MODAL
-  ========================================================= -->
-  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
-    <div class="modal-card">
-      <div class="flex items-center justify-between mb-3">
-        <h2 id="helpModalTitle" class="text-base font-bold text-slate-900">Panduan Cepat NotchPrompt</h2>
-        <button id="btnCloseHelp" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+  <!-- 7. FLOATING GUIDE & LAUNCH MODAL -->
+  <div id="floatModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Mengambang di Atas Kamera Bawaan / Zoom</h2>
+        <button id="btnCloseFloatModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center">✕</button>
       </div>
-      <div id="helpModalContent" class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div class="font-semibold text-slate-900 mb-1">Pintasan Keyboard (Laptop)</div>
-          <ul class="list-disc pl-4 space-y-0.5">
-            <li><b>Spasi</b>: Play / Pause guliran teks</li>
-            <li><b>Panah Kiri / Kanan (← →)</b>: Kurangi / tambah kecepatan (±5 WPM)</li>
-            <li><b>R</b>: Kembalikan teks ke baris paling atas</li>
-            <li><b>Esc</b>: Tutup menu Pengaturan / Panduan</li>
-          </ul>
-        </div>
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200/70">
-          <div class="font-semibold text-blue-900 mb-1">Untuk Zoom & Google Meet (Laptop)</div>
-          <p>Klik tombol <b>Pop-out Zoom/GMeet</b> di dock bawah (didukung penuh di Chrome/Edge Desktop). Jendela Notch akan lepas dan melayang <i>Always-on-Top</i> tepat di bawah webcam Anda saat membuka Zoom atau Google Meet.</p>
-        </div>
-        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
-          <div class="font-semibold text-emerald-900 mb-1">Untuk HP (Android / iOS)</div>
-          <p>Gunakan tab <b>Kamera Video & Foto</b> untuk merekam video atau mengambil foto bersih (tanpa teks Notch ikut terekam) sambil membaca tepat di bawah kamera depan. Ketuk area teks untuk jeda/lanjut, atau geser naik/turun secara manual.</p>
-        </div>
+
+      <ol class="space-y-2 text-xs text-slate-600 list-decimal pl-4 leading-relaxed">
+        <li>Pilih mode <b>Manual</b> (paling stabil saat merekam video di <b>Kamera Bawaan HP</b> karena Android mengunci mikrofon untuk aplikasi kamera) atau <b>Voice / Talk</b> saat foto atau Zoom.</li>
+        <li>Ketuk <b>Aktifkan Jendela Mengambang (PiP)</b> di bawah → jendela mini teleprompter akan muncul.</li>
+        <li>Buka <b>Kamera Bawaan HP / Zoom / GMeet</b>, lalu geser jendela PiP ke bagian paling atas tepat di bawah lensa kamera!</li>
+      </ol>
+
+      <div class="space-y-2 pt-1">
+        <button id="btnLaunchPiPNow" type="button" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+          🪟 Aktifkan Jendela Mengambang (PiP)
+        </button>
+        <button id="btnLaunchMiniFromModal" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+          📱 Atau Buka Mode Mini (untuk Floating Window HP)
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Session Gallery Modal -->
+  <div id="galleryModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-bold">Galeri Sesi Ini</h2>
+        <button id="btnCloseGallery" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center">✕</button>
+      </div>
+      <div id="galleryList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
   <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
 
   <script>
@@ -849,33 +989,40 @@
       'use strict';
 
       /* =========================================================
-         DEFAULT SAMPLE SCRIPT (NATURAL INDONESIAN PRESENTATION)
+         DEFAULT SCRIPT & STORAGE
       ========================================================= */
+      const STORAGE_KEY = 'notchprompt_v3_state';
       const DEFAULT_SCRIPT_HTML =
-        `<p>Halo semuanya, selama ini aku sering banget ngerasa <b>pegal di punggung bawah</b> kalau harus duduk lama di depan laptop.</p>` +
-        `<p>Nah, hari ini aku mau sharing pengalaman pakai <u>kursi ergonomis dengan lumbar support</u> yang bikin posisi duduk jauh lebih <i>nyaman dan rileks</i>.</p>` +
-        `<p>Enaknya lagi, sandaran kepala dan armrest-nya bisa diatur ke segala arah, jadi pas banget sama tinggi badan kita. Mau dipakai kerja fokus atau rebah sebentar buat istirahat, semuanya tetap terasa ditopang dengan baik.</p>` +
-        `<p>Sekarang aku jadi tahu jenis kursi yang benar-benar layak dipakai kalau aktivitas harian kita lebih dari <b>enam jam di depan layar</b>. Terima kasih sudah menyimak!</p>`;
+        `<p>Halo semuanya, selamat datang! Hari ini aku mau berbagi cara <b>menjaga kontak mata yang natural</b> saat berbicara di depan kamera.</p>` +
+        `<p>Dengan teleprompter tepat di bawah lensa, kita bisa membaca naskah dengan <i>santai dan mengalir</i> tanpa terlihat sedang melihat catatan di samping.</p>` +
+        `<p>Di mode <u>Voice</u>, teks akan menunggu diam dan maju kata demi kata persis sesuai ucapanmu. Kamu juga bisa mengaktifkan fitur mengambang agar teks melayang langsung di atas kamera bawaan HP.</p>` +
+        `<p>Semoga alat ini membantu rapat Zoom, Google Meet, dan pembuatan konten videomu setiap hari. Terima kasih sudah menonton!</p>`;
 
-      const STORAGE_KEY = 'notchprompt_state_v1';
+      const MODE_DESCRIPTIONS = {
+        voice: 'Teks diam saat hening, dan maju kata demi kata persis sesuai ucapan Anda.',
+        talk: 'Teks berjalan saat Anda berbicara dan otomatis berhenti mulus saat diam.',
+        manual: 'Teks berjalan konstan sesuai kecepatan WPM (paling stabil untuk PiP Kamera HP).'
+      };
+
+      const isDesktopFineHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
       /* =========================================================
          APPLICATION STATE
       ========================================================= */
       const state = {
         scriptHTML: DEFAULT_SCRIPT_HTML,
-        mode: 'manual', // 'manual' | 'talk' | 'voice'
-        wpm: 98,
+        mode: 'voice', // 'voice' | 'talk' | 'manual'
+        wpm: 110,
         fontSize: 16,
-        notchWidth: 440,
+        notchWidth: 450,
         darkTheme: false,
-        sensitivity: 45, // 1..100
+        sensitivity: 38,
         voiceLang: 'id-ID',
-        selectedMicId: 'default',
         isPlaying: false,
         isHoverPaused: false,
         isEditorOpen: false,
         isCollapsed: false,
+        isMiniMode: false,
         workspace: 'studio', // 'studio' | 'camera'
         isMirrored: true,
         facingMode: 'user',
@@ -891,80 +1038,127 @@
         compactBody: document.getElementById('compactBody'),
         editorBody: document.getElementById('editorBody'),
         prompterViewport: document.getElementById('prompterViewport'),
-        prompterContent: document.getElementById('prompterContent'),
-        scriptEditor: document.getElementById('scriptEditor'),
-        editorStats: document.getElementById('editorStats'),
+        prompterTrack: document.getElementById('prompterTrack'),
+        voiceBanner: document.getElementById('voiceBanner'),
+        voiceBannerText: document.getElementById('voiceBannerText'),
+        btnSimVoice: document.getElementById('btnSimVoice'),
+        btnSimVoiceSettings: document.getElementById('btnSimVoiceSettings'),
         microStatusText: document.getElementById('microStatusText'),
         talkDots: document.getElementById('talkDots'),
-        floatingFmtBar: document.getElementById('floatingFmtBar'),
-        settingsPopover: document.getElementById('settingsPopover'),
+        micIndicator: document.getElementById('micIndicator'),
+        headerWaves: document.getElementById('headerWaves'),
         btnCollapseNotch: document.getElementById('btnCollapseNotch'),
         btnPlayPause: document.getElementById('btnPlayPause'),
         iconPlay: document.getElementById('iconPlay'),
         iconPause: document.getElementById('iconPause'),
         btnResetScroll: document.getElementById('btnResetScroll'),
+        btnModeBadge: document.getElementById('btnModeBadge'),
         btnToggleEditor: document.getElementById('btnToggleEditor'),
-        btnMicToggle: document.getElementById('btnMicToggle'),
+        btnQuickFloat: document.getElementById('btnQuickFloat'),
         btnSettings: document.getElementById('btnSettings'),
+        btnMiniSpeedDown: document.getElementById('btnMiniSpeedDown'),
+        btnMiniSpeedUp: document.getElementById('btnMiniSpeedUp'),
+        miniSpeedLabel: document.getElementById('miniSpeedLabel'),
+        btnExitMini: document.getElementById('btnExitMini'),
+        scriptEditor: document.getElementById('scriptEditor'),
+        editorStats: document.getElementById('editorStats'),
         btnClearScript: document.getElementById('btnClearScript'),
         btnResetSample: document.getElementById('btnResetSample'),
         btnDoneEditor: document.getElementById('btnDoneEditor'),
-        micSection: document.getElementById('micSection'),
-        micSelect: document.getElementById('micSelect'),
-        sensitivityRow: document.getElementById('sensitivityRow'),
+        floatingFmtBar: document.getElementById('floatingFmtBar'),
+        settingsPopover: document.getElementById('settingsPopover'),
+        modeDescription: document.getElementById('modeDescription'),
+        voiceOptionsRow: document.getElementById('voiceOptionsRow'),
+        voiceLangSelect: document.getElementById('voiceLangSelect'),
         sensitivitySlider: document.getElementById('sensitivitySlider'),
         sensitivityVal: document.getElementById('sensitivityVal'),
-        voiceLangRow: document.getElementById('voiceLangRow'),
-        voiceLangSelect: document.getElementById('voiceLangSelect'),
+        meterFill: document.getElementById('meterFill'),
+        meterThreshold: document.getElementById('meterThreshold'),
+        micTestStatus: document.getElementById('micTestStatus'),
+        btnTestMic: document.getElementById('btnTestMic'),
         speedSlider: document.getElementById('speedSlider'),
         speedReadout: document.getElementById('speedReadout'),
         btnFontMinus: document.getElementById('btnFontMinus'),
         btnFontPlus: document.getElementById('btnFontPlus'),
         fontSizeReadout: document.getElementById('fontSizeReadout'),
-        btnThemeToggle: document.getElementById('btnThemeToggle'),
         widthSlider: document.getElementById('widthSlider'),
         widthReadout: document.getElementById('widthReadout'),
-        btnShowMeNotch: document.getElementById('btnShowMeNotch'),
-        btnOpenNotchFromSettings: document.getElementById('btnOpenNotchFromSettings'),
-        btnOpenHelp: document.getElementById('btnOpenHelp'),
-        helpModal: document.getElementById('helpModal'),
-        btnCloseHelp: document.getElementById('btnCloseHelp'),
+        btnThemeToggle: document.getElementById('btnThemeToggle'),
         studioStage: document.getElementById('studioStage'),
+        btnHeroFloatPiP: document.getElementById('btnHeroFloatPiP'),
+        btnHeroMiniMode: document.getElementById('btnHeroMiniMode'),
         cameraStage: document.getElementById('cameraStage'),
         cameraVideo: document.getElementById('cameraVideo'),
         photoCanvas: document.getElementById('photoCanvas'),
         cameraControls: document.getElementById('cameraControls'),
+        countdownOverlay: document.getElementById('countdownOverlay'),
+        countdownNum: document.getElementById('countdownNum'),
+        recBadge: document.getElementById('recBadge'),
+        recTimer: document.getElementById('recTimer'),
         btnSwitchCam: document.getElementById('btnSwitchCam'),
         btnMirrorCam: document.getElementById('btnMirrorCam'),
         btnRecordVideo: document.getElementById('btnRecordVideo'),
         recBtnLabel: document.getElementById('recBtnLabel'),
         btnCapturePhoto: document.getElementById('btnCapturePhoto'),
-        recBadge: document.getElementById('recBadge'),
-        recTimer: document.getElementById('recTimer'),
+        btnOpenGallery: document.getElementById('btnOpenGallery'),
+        galleryCount: document.getElementById('galleryCount'),
         dockStudio: document.getElementById('dockStudio'),
+        dockFloat: document.getElementById('dockFloat'),
+        dockMini: document.getElementById('dockMini'),
         dockCamera: document.getElementById('dockCamera'),
-        dockPip: document.getElementById('dockPip'),
+        floatModal: document.getElementById('floatModal'),
+        btnCloseFloatModal: document.getElementById('btnCloseFloatModal'),
+        btnLaunchPiPNow: document.getElementById('btnLaunchPiPNow'),
+        btnLaunchMiniFromModal: document.getElementById('btnLaunchMiniFromModal'),
+        galleryModal: document.getElementById('galleryModal'),
+        galleryList: document.getElementById('galleryList'),
+        btnCloseGallery: document.getElementById('btnCloseGallery'),
+        pipCanvas: document.getElementById('pipCanvas'),
+        pipVideo: document.getElementById('pipVideo'),
         toastBox: document.getElementById('toastBox')
       };
 
-      /* Runtime handles */
-      let rafId = null;
-      let lastFrameTime = 0;
+      /* =========================================================
+         ENGINE VARIABLES
+      ========================================================= */
+      let scriptWords = [];     // [{ idx, raw, norm, el }]
+      let currentWordIdx = 0;   // Active word index for Voice mode
+      let currentScrollY = 0;   // Sub-pixel float scroll Y
+      let targetScrollY = 0;    // Target Y for smooth lerp in Voice mode
+      let maxScrollY = 0;
+      let pxPerWord = 14;
+      let talkVelocity = 0;
+      let talkHoldUntil = 0;
+      let lastTickTime = performance.now();
+
+      // SpeechRecognition & Simulation
+      let recognition = null;
+      let isVoiceListening = false;
+      let simTimer = null;
+      let lastHeardSnippet = '';
+      let fatalVoiceError = false;
+
+      // Web Audio Analyser (Talk mode & Test Mic)
       let audioCtx = null;
       let analyser = null;
-      let micStream = null;
-      let talkActiveUntil = 0;
-      let isMicListening = false;
-      let recognition = null;
-      let voiceWords = [];
-      let voiceCursor = 0;
-      let lastSpokenWord = '';
+      let ownMicStream = null;
+      let isMicTestActive = false;
+      let isAudioEngineActive = false;
+
+      // PiP (Document PiP & Canvas-to-Video PiP)
+      let docPipWindow = null;
+      let isVideoPiPActive = false;
+      let pipStreamInitialized = false;
+      let pipCanvasLines = [];
+      let pipScrollY = 0;
+
+      // In-App Camera & Gallery
       let camStream = null;
       let mediaRecorder = null;
       let recordedChunks = [];
       let recInterval = null;
       let recSeconds = 0;
-      let pipWindow = null;
+      const sessionMedia = [];
       let toastTimer = null;
 
       /* =========================================================
@@ -972,23 +1166,20 @@
       ========================================================= */
       function loadState() {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            Object.assign(state, {
-              scriptHTML: parsed.scriptHTML || DEFAULT_SCRIPT_HTML,
-              mode: parsed.mode || 'manual',
-              wpm: Number(parsed.wpm) || 98,
-              fontSize: Number(parsed.fontSize) || 16,
-              notchWidth: Number(parsed.notchWidth) || 440,
-              darkTheme: Boolean(parsed.darkTheme),
-              sensitivity: Number(parsed.sensitivity) || 45,
-              voiceLang: parsed.voiceLang || 'id-ID'
-            });
-          }
-        } catch (err) {
-          console.warn('Gagal memuat penyimpanan lokal:', err);
-        }
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          Object.assign(state, {
+            scriptHTML: s.scriptHTML || DEFAULT_SCRIPT_HTML,
+            mode: s.mode || 'voice',
+            wpm: Number(s.wpm) || 110,
+            fontSize: Number(s.fontSize) || 16,
+            notchWidth: Number(s.notchWidth) || 450,
+            darkTheme: Boolean(s.darkTheme),
+            sensitivity: Number(s.sensitivity) || 38,
+            voiceLang: s.voiceLang || 'id-ID'
+          });
+        } catch (_) {}
       }
 
       function saveState() {
@@ -1003,152 +1194,895 @@
             sensitivity: state.sensitivity,
             voiceLang: state.voiceLang
           }));
-        } catch (err) {
-          console.warn('Gagal menyimpan state:', err);
-        }
+        } catch (_) {}
       }
 
       function showToast(msg) {
         els.toastBox.textContent = msg;
         els.toastBox.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          els.toastBox.classList.remove('show');
-        }, 2800);
+        toastTimer = setTimeout(() => els.toastBox.classList.remove('show'), 3000);
       }
 
       /* =========================================================
-         SCRIPT RENDERING & WORD TRACKING WRAPPING
+         NORMALIZATION & FUZZY MATCHING (INDONESIAN & ENGLISH)
       ========================================================= */
-      function getPlainWordCount(html) {
+      function normalizeWord(str) {
+        return (str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]/g, '');
+      }
+
+      function levenshteinSimilarity(a, b) {
+        if (!a || !b) return 0;
+        if (a === b) return 1;
+        const m = a.length, n = b.length;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return 1 - dp[m][n] / Math.max(m, n);
+      }
+
+      function isNearWordMatch(spoken, target) {
+        if (!spoken || !target) return false;
+        if (spoken === target) return true;
+        // Handle Indonesian affixes (e.g., "menggunakan" / "gunakan", "menjaga" / "jaga")
+        if (spoken.length >= 4 && target.length >= 4) {
+          if (target.includes(spoken) || spoken.includes(target)) return true;
+          if (target.startsWith(spoken.slice(0, 4)) || spoken.startsWith(target.slice(0, 4))) return true;
+        }
+        return levenshteinSimilarity(spoken, target) >= 0.65;
+      }
+
+      /* =========================================================
+         WORD-BY-WORD TOKENIZATION & CLICK-TO-JUMP
+      ========================================================= */
+      function renderPrompterScript() {
         const temp = document.createElement('div');
-        temp.innerHTML = html;
-        const text = (temp.textContent || '').trim();
-        return text ? text.split(/\s+/).length : 0;
+        temp.innerHTML = state.scriptHTML || DEFAULT_SCRIPT_HTML;
+        scriptWords = [];
+        currentWordIdx = 0;
+
+        function wrapNode(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const parts = node.nodeValue.split(/(\s+)/);
+            const frag = document.createDocumentFragment();
+            parts.forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) {
+                frag.appendChild(document.createTextNode(part));
+              } else {
+                const span = document.createElement('span');
+                const idx = scriptWords.length;
+                span.className = 'tp-word';
+                span.dataset.idx = idx;
+                span.textContent = part;
+                scriptWords.push({
+                  idx,
+                  raw: part,
+                  norm: normalizeWord(part),
+                  el: span
+                });
+                frag.appendChild(span);
+              }
+            });
+            node.parentNode.replaceChild(frag, node);
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            Array.from(node.childNodes).forEach(wrapNode);
+          }
+        }
+
+        wrapNode(temp);
+        els.prompterTrack.innerHTML = '';
+        while (temp.firstChild) els.prompterTrack.appendChild(temp.firstChild);
+
+        updateWordHighlights();
+        rebuildPiPCanvasLines();
+        requestAnimationFrame(() => {
+          recalcMetrics();
+          scrollToCurrentWord(true);
+        });
+        updateEditorStats();
+      }
+
+      function updateWordHighlights() {
+        for (let i = 0; i < scriptWords.length; i++) {
+          const el = scriptWords[i].el;
+          el.classList.toggle('word-read', i < currentWordIdx);
+          el.classList.toggle('word-current', i === currentWordIdx);
+        }
+      }
+
+      function scrollToCurrentWord(instant = false) {
+        if (!scriptWords.length) return;
+        const clampedIdx = Math.min(Math.max(currentWordIdx, 0), scriptWords.length - 1);
+        const wordEl = scriptWords[clampedIdx].el;
+        const vpH = els.prompterViewport.clientHeight || 102;
+        targetScrollY = Math.min(Math.max(wordEl.offsetTop - vpH * 0.42, 0), maxScrollY);
+        if (instant) {
+          currentScrollY = targetScrollY;
+          applyTrackTransform();
+        }
+      }
+
+      function recalcMetrics() {
+        const vpH = els.prompterViewport.clientHeight || 102;
+        const trackH = els.prompterTrack.scrollHeight || vpH;
+        const contentH = Math.max(trackH - 92, 40);
+        maxScrollY = Math.max(trackH - vpH, 0);
+
+        const totalWords = Math.max(scriptWords.length, 1);
+        const computedLH = parseFloat(getComputedStyle(els.prompterTrack).lineHeight) || (state.fontSize * 1.55);
+        const approxLines = Math.max(contentH / computedLH, 1);
+        const avgWordsPerLine = Math.max(totalWords / approxLines, 2.5);
+        pxPerWord = Math.min(Math.max(computedLH / avgWordsPerLine, 3.2), 26);
+
+        currentScrollY = Math.min(Math.max(currentScrollY, 0), maxScrollY);
+        targetScrollY = Math.min(Math.max(targetScrollY, 0), maxScrollY);
+        applyTrackTransform();
+      }
+
+      function applyTrackTransform() {
+        els.prompterTrack.style.transform = `translate3d(0, ${-currentScrollY.toFixed(3)}px, 0)`;
       }
 
       function updateEditorStats() {
-        const words = getPlainWordCount(state.scriptHTML);
-        const totalSec = Math.round((words / Math.max(state.wpm, 40)) * 60);
-        const mins = Math.floor(totalSec / 60);
-        const secs = totalSec % 60;
-        els.editorStats.textContent = `${words} kata · ~${mins}m ${secs}d`;
-      }
-
-      function normalizeWord(w) {
-        return w.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F]/gi, '');
-      }
-
-      function renderPrompterScript() {
-        if (state.mode === 'voice') {
-          // Wrap each word in a trackable span while preserving B/I/U formatting
-          const temp = document.createElement('div');
-          temp.innerHTML = state.scriptHTML;
-          voiceWords = [];
-          voiceCursor = 0;
-
-          function walk(node) {
-            if (node.nodeType === Node.TEXT_NODE) {
-              const parts = node.nodeValue.split(/(\s+)/);
-              const frag = document.createDocumentFragment();
-              parts.forEach((part) => {
-                if (!part) return;
-                if (/^\s+$/.test(part)) {
-                  frag.appendChild(document.createTextNode(part));
-                } else {
-                  const span = document.createElement('span');
-                  span.className = 'voice-word';
-                  span.textContent = part;
-                  const idx = voiceWords.length;
-                  span.dataset.widx = idx;
-                  voiceWords.push({ clean: normalizeWord(part), el: span });
-                  frag.appendChild(span);
-                }
-              });
-              node.parentNode.replaceChild(frag, node);
-            } else if (node.nodeType === Node.ELEMENT_NODE) {
-              Array.from(node.childNodes).forEach(walk);
-            }
-          }
-          walk(temp);
-          els.prompterContent.innerHTML = '';
-          while (temp.firstChild) els.prompterContent.appendChild(temp.firstChild);
-        } else {
-          els.prompterContent.innerHTML = state.scriptHTML;
-        }
-        updateEditorStats();
+        const words = scriptWords.length;
+        const sec = Math.round((words / Math.max(state.wpm, 30)) * 60);
+        els.editorStats.textContent = `${words} kata · ~${Math.floor(sec / 60)}m ${sec % 60}d`;
       }
 
       /* =========================================================
-         UI SYNC & SETTINGS POSITIONING
+         REAL-TIME WORD-BY-WORD MATCHING ENGINE
       ========================================================= */
+      function processSpokenTranscript(transcriptText) {
+        if (!transcriptText || !scriptWords.length || currentWordIdx >= scriptWords.length) return;
+
+        lastHeardSnippet = transcriptText.trim().slice(-44);
+        updateMicroStatus();
+
+        const spokenTokens = transcriptText
+          .split(/\s+/)
+          .map(normalizeWord)
+          .filter(Boolean);
+
+        if (!spokenTokens.length) return;
+
+        // Inspect recent spoken tokens (interim or final) immediately
+        const recent = spokenTokens.slice(-8);
+        let advanced = false;
+
+        for (let r = 0; r < recent.length; r++) {
+          const spoken = recent[r];
+          if (!spoken) continue;
+          const windowEnd = Math.min(currentWordIdx + 10, scriptWords.length - 1);
+
+          // Pass 1: Immediate next 1..3 words (offset 0, 1, 2)
+          let matchedIdx = -1;
+          for (let offset = 0; offset <= 2; offset++) {
+            const idx = currentWordIdx + offset;
+            if (idx > windowEnd) break;
+            if (isNearWordMatch(spoken, scriptWords[idx].norm)) {
+              matchedIdx = idx;
+              break;
+            }
+          }
+
+          // Pass 2: Lookahead offset 3..10 (if user skipped a word)
+          if (matchedIdx === -1) {
+            const nextSpoken = recent[r + 1] || '';
+            for (let idx = currentWordIdx + 3; idx <= windowEnd; idx++) {
+              const target = scriptWords[idx].norm;
+              // Exact match on longer word (>= 5 chars)
+              if (spoken.length >= 5 && spoken === target) {
+                matchedIdx = idx;
+                break;
+              }
+              // Or two consecutive spoken words match two words in window
+              if (nextSpoken && idx + 1 <= windowEnd) {
+                if (isNearWordMatch(spoken, target) && isNearWordMatch(nextSpoken, scriptWords[idx + 1].norm)) {
+                  matchedIdx = idx + 1;
+                  break;
+                }
+              }
+            }
+          }
+
+          if (matchedIdx !== -1 && matchedIdx >= currentWordIdx) {
+            currentWordIdx = Math.min(matchedIdx + 1, scriptWords.length);
+            advanced = true;
+          }
+        }
+
+        if (advanced) {
+          updateWordHighlights();
+          scrollToCurrentWord(false);
+          if (currentWordIdx >= scriptWords.length) {
+            showToast('Naskah selesai dibaca!');
+            pausePlayback();
+          }
+        }
+      }
+
+      /* =========================================================
+         SPEECH RECOGNITION + DIAGNOSTIC BANNER + SIMULASI BACA KATA
+      ========================================================= */
+      function showVoiceBanner(msg) {
+        els.voiceBannerText.innerHTML = msg;
+        els.voiceBanner.style.display = 'block';
+      }
+
+      function hideVoiceBanner() {
+        els.voiceBanner.style.display = 'none';
+      }
+
+      function stopSimulation() {
+        if (simTimer) {
+          clearInterval(simTimer);
+          simTimer = null;
+        }
+        els.btnSimVoice.textContent = '▶ Simulasi Baca Kata';
+        els.btnSimVoiceSettings.textContent = '▶ Simulasi Baca Kata (Uji Tracking)';
+      }
+
+      function toggleVoiceSimulation() {
+        if (simTimer) {
+          stopSimulation();
+          state.isPlaying = false;
+          syncUI();
+          return;
+        }
+        if (state.mode !== 'voice') setMode('voice');
+        if (currentWordIdx >= scriptWords.length) resetToTop();
+        stopSpeechRecognition();
+        state.isPlaying = true;
+        els.btnSimVoice.textContent = '⏹ Stop Simulasi';
+        els.btnSimVoiceSettings.textContent = '⏹ Stop Simulasi Baca Kata';
+        syncUI();
+
+        simTimer = setInterval(() => {
+          if (!state.isPlaying || state.mode !== 'voice' || currentWordIdx >= scriptWords.length) {
+            stopSimulation();
+            return;
+          }
+          const nextWord = scriptWords[currentWordIdx].raw;
+          processSpokenTranscript(nextWord);
+        }, 450);
+      }
+
+      function stopSpeechRecognition() {
+        isVoiceListening = false;
+        if (recognition) {
+          try {
+            recognition.onend = null;
+            recognition.onerror = null;
+            recognition.onresult = null;
+            recognition.stop();
+          } catch (_) {}
+          recognition = null;
+        }
+        syncUI();
+      }
+
+      function startSpeechRecognition() {
+        stopSpeechRecognition();
+        stopSimulation();
+        fatalVoiceError = false;
+        hideVoiceBanner();
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          fatalVoiceError = true;
+          showVoiceBanner('Browser ini tidak mendukung SpeechRecognition. Deploy ke <b>GitHub Pages (HTTPS)</b> dan buka di Chrome/Edge, atau coba simulasi:');
+          return;
+        }
+
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = state.voiceLang;
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 3;
+
+          recognition.onstart = () => {
+            isVoiceListening = true;
+            lastHeardSnippet = '';
+            hideVoiceBanner();
+            syncUI();
+          };
+
+          recognition.onresult = (event) => {
+            // Process BOTH interim and final results IMMEDIATELY
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              // Check all maxAlternatives for best match
+              for (let alt = 0; alt < res.length; alt++) {
+                const txt = res[alt].transcript;
+                if (txt && txt.trim()) {
+                  processSpokenTranscript(txt);
+                }
+              }
+            }
+          };
+
+          recognition.onerror = (e) => {
+            if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+              fatalVoiceError = true;
+              isVoiceListening = false;
+              state.isPlaying = false;
+              showVoiceBanner('Izin mikrofon/Speech API dibatasi di <b>Preview iframe</b>. Deploy ke <b>GitHub Pages (HTTPS)</b> untuk mic live, atau uji langsung:');
+              syncUI();
+            } else if (e.error === 'audio-capture') {
+              showVoiceBanner('Mikrofon tidak ditemukan atau sedang dipakai aplikasi lain.');
+            }
+          };
+
+          recognition.onend = () => {
+            isVoiceListening = false;
+            if (state.mode === 'voice' && state.isPlaying && !state.isEditorOpen && !fatalVoiceError && !simTimer) {
+              setTimeout(() => {
+                if (state.mode === 'voice' && state.isPlaying && !fatalVoiceError && !simTimer) {
+                  try { recognition.start(); } catch (_) {}
+                }
+              }, 150);
+            } else {
+              syncUI();
+            }
+          };
+
+          recognition.start();
+        } catch (err) {
+          fatalVoiceError = true;
+          showVoiceBanner('Speech API dibatasi di lingkungan Preview ini. Deploy ke <b>GitHub Pages (HTTPS)</b> untuk mic live, atau uji langsung:');
+        }
+      }
+
+      /* =========================================================
+         WEB AUDIO ANALYSER (MODE TALK & TEST MIC)
+      ========================================================= */
+      async function ensureAudioAnalyser() {
+        try {
+          let sourceStream = null;
+          if (camStream && camStream.getAudioTracks().length > 0) {
+            sourceStream = new MediaStream(camStream.getAudioTracks());
+          } else {
+            if (!ownMicStream) {
+              ownMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+            sourceStream = ownMicStream;
+          }
+
+          if (audioCtx) {
+            try { await audioCtx.close(); } catch (_) {}
+          }
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
+          const src = audioCtx.createMediaStreamSource(sourceStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 512;
+          src.connect(analyser);
+          isAudioEngineActive = true;
+          syncUI();
+          return true;
+        } catch (_) {
+          showToast('Izin mikrofon diperlukan untuk Mode Talk.');
+          return false;
+        }
+      }
+
+      function stopAudioAnalyser(force = false) {
+        if (isMicTestActive && !force) return;
+        isAudioEngineActive = false;
+        if (audioCtx) {
+          audioCtx.close().catch(() => {});
+          audioCtx = null;
+          analyser = null;
+        }
+        if (ownMicStream) {
+          ownMicStream.getTracks().forEach((t) => t.stop());
+          ownMicStream = null;
+        }
+        syncUI();
+      }
+
+      function getCurrentRMS() {
+        if (!analyser) return 0;
+        const buf = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        return Math.sqrt(sum / buf.length);
+      }
+
+      /* =========================================================
+         HYBRID ANTI-THROTTLE SCROLL + PIP CANVAS LOOP
+      ========================================================= */
+      function rebuildPiPCanvasLines() {
+        const ctx = els.pipCanvas.getContext('2d');
+        const fontSize = Math.round(state.fontSize * 1.9);
+        ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+        const maxWidth = els.pipCanvas.width - 76;
+
+        pipCanvasLines = [];
+        let currentLine = [];
+        let lineWidth = 0;
+        const spaceW = ctx.measureText(' ').width;
+
+        scriptWords.forEach((w) => {
+          const wWidth = ctx.measureText(w.raw).width;
+          if (currentLine.length > 0 && lineWidth + spaceW + wWidth > maxWidth) {
+            pipCanvasLines.push(currentLine);
+            currentLine = [w];
+            lineWidth = wWidth;
+          } else {
+            currentLine.push(w);
+            lineWidth += (currentLine.length > 1 ? spaceW : 0) + wWidth;
+          }
+        });
+        if (currentLine.length) pipCanvasLines.push(currentLine);
+      }
+
+      function drawPiPCanvas() {
+        if (!isVideoPiPActive && !pipStreamInitialized) return;
+        const canvas = els.pipCanvas;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const isDark = state.darkTheme;
+
+        // Background
+        ctx.fillStyle = isDark ? '#121419' : '#fafafc';
+        ctx.fillRect(0, 0, W, H);
+
+        // Top subtle bar
+        ctx.fillStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.05)';
+        ctx.fillRect(0, 0, W, 42);
+
+        // Mode & Status badge
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillStyle = state.isPlaying ? '#2563eb' : (isDark ? '#94a3b8' : '#64748b');
+        ctx.textAlign = 'left';
+        ctx.fillText(`${state.isPlaying ? '▶' : '⏸'} ${state.mode.toUpperCase()} · ${state.wpm} WPM`, 22, 27);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillText('NotchPrompt', W - 22, 27);
+
+        // Center reading guide indicators
+        const centerY = H * 0.56;
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.7)';
+        ctx.fillRect(10, centerY - 2, 14, 4);
+        ctx.fillRect(W - 24, centerY - 2, 14, 4);
+
+        // Wrapped text rendering
+        const fontSize = Math.round(state.fontSize * 1.9);
+        const lineHeight = Math.round(fontSize * 1.48);
+        ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+        ctx.textBaseline = 'middle';
+
+        // Calculate PiP scroll offset synced to main prompter
+        const totalCanvasH = Math.max(pipCanvasLines.length * lineHeight, 1);
+        let desiredPiPY = 0;
+        if (state.mode === 'voice' && pipCanvasLines.length > 0) {
+          const activeLineIdx = pipCanvasLines.findIndex((line) => line.some((w) => w.idx === currentWordIdx));
+          desiredPiPY = (activeLineIdx >= 0 ? activeLineIdx : 0) * lineHeight;
+        } else {
+          const ratio = maxScrollY > 0 ? currentScrollY / maxScrollY : 0;
+          desiredPiPY = ratio * Math.max(totalCanvasH - lineHeight, 0);
+        }
+        pipScrollY += (desiredPiPY - pipScrollY) * 0.18;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 44, W, H - 44);
+        ctx.clip();
+
+        const spaceW = ctx.measureText(' ').width;
+        pipCanvasLines.forEach((line, lIdx) => {
+          const y = centerY + lIdx * lineHeight - pipScrollY;
+          if (y < 20 || y > H + 40) return;
+
+          // Measure total line width to center horizontally
+          let totalW = 0;
+          const widths = line.map((w) => {
+            const mw = ctx.measureText(w.raw).width;
+            totalW += mw;
+            return mw;
+          });
+          totalW += Math.max(line.length - 1, 0) * spaceW;
+
+          let x = (W - totalW) / 2;
+          line.forEach((w, i) => {
+            const wWidth = widths[i];
+            if (state.mode === 'voice') {
+              if (w.idx === currentWordIdx) {
+                ctx.fillStyle = isDark ? 'rgba(59,130,246,0.32)' : 'rgba(37,99,235,0.16)';
+                ctx.fillRect(x - 4, y - fontSize * 0.62, wWidth + 8, fontSize * 1.24);
+                ctx.fillStyle = '#2563eb';
+                ctx.fillRect(x - 4, y + fontSize * 0.56, wWidth + 8, 3);
+                ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+              } else if (w.idx < currentWordIdx) {
+                ctx.fillStyle = isDark ? 'rgba(248,250,252,0.34)' : 'rgba(15,23,42,0.34)';
+              } else {
+                ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+              }
+            } else {
+              ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+            }
+            ctx.textAlign = 'left';
+            ctx.fillText(w.raw, x, y);
+            x += wWidth + spaceW;
+          });
+        });
+
+        // Top & Bottom Fade Gradients
+        const bgRgb = isDark ? '18,20,25' : '250,250,252';
+        const topGrad = ctx.createLinearGradient(0, 42, 0, 96);
+        topGrad.addColorStop(0, `rgba(${bgRgb}, 1)`);
+        topGrad.addColorStop(1, `rgba(${bgRgb}, 0)`);
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 42, W, 54);
+
+        const botGrad = ctx.createLinearGradient(0, H - 56, 0, H);
+        botGrad.addColorStop(0, `rgba(${bgRgb}, 0)`);
+        botGrad.addColorStop(1, `rgba(${bgRgb}, 1)`);
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, H - 56, W, 56);
+
+        ctx.restore();
+      }
+
+      function engineStep(now) {
+        const dt = Math.min(Math.max((now - lastTickTime) / 1000, 0), 0.12);
+        lastTickTime = now;
+        if (dt === 0) return;
+
+        const pxPerSec = (state.wpm / 60) * pxPerWord;
+
+        // Audio meter & Talk detection
+        if (analyser) {
+          const rms = getCurrentRMS();
+          const threshold = 0.008 + (state.sensitivity / 100) * 0.075;
+          els.meterFill.style.width = `${Math.min((rms / 0.09) * 100, 100).toFixed(1)}%`;
+
+          if (rms >= threshold) {
+            talkHoldUntil = now + 450; // 450ms smooth release delay
+          }
+
+          const norm = Math.min(rms / (threshold * 2), 1);
+          Array.from(els.talkDots.children).forEach((dot, i) => {
+            const wave = Math.sin(now / 85 + i * 1.2) * 0.35 + 0.65;
+            dot.style.height = `${4 + Math.round(norm * wave * 10)}px`;
+          });
+          Array.from(els.headerWaves.children).forEach((bar, i) => {
+            const wave = Math.sin(now / 75 + i * 1.4) * 0.4 + 0.6;
+            bar.style.height = `${3 + Math.round(norm * wave * 9)}px`;
+          });
+        } else {
+          els.meterFill.style.width = '0%';
+          const idleH = isVoiceListening || simTimer ? 6 : 3;
+          Array.from(els.headerWaves.children).forEach((bar, i) => {
+            bar.style.height = `${idleH + (isVoiceListening || simTimer ? Math.round(Math.sin(now / 140 + i) * 3) : 0)}px`;
+          });
+        }
+
+        // Scroll update per mode
+        if (!state.isEditorOpen && !state.isCollapsed) {
+          if (state.mode === 'manual') {
+            if (state.isPlaying && !state.isHoverPaused) {
+              currentScrollY += pxPerSec * dt;
+              if (currentScrollY >= maxScrollY) {
+                currentScrollY = maxScrollY;
+                state.isPlaying = false;
+                syncUI();
+              }
+              applyTrackTransform();
+            }
+          } else if (state.mode === 'talk') {
+            const targetVel = (state.isPlaying && now < talkHoldUntil) ? 1 : 0;
+            const rate = targetVel > talkVelocity ? 10 : 5.5;
+            talkVelocity += (targetVel - talkVelocity) * Math.min(rate * dt, 1);
+            if (talkVelocity > 0.01) {
+              currentScrollY = Math.min(currentScrollY + pxPerSec * talkVelocity * dt, maxScrollY);
+              applyTrackTransform();
+            }
+          } else if (state.mode === 'voice') {
+            // Strictly word-anchored smooth lerp (never drifts on silence)
+            const diff = targetScrollY - currentScrollY;
+            if (Math.abs(diff) > 0.2) {
+              currentScrollY += diff * Math.min(8.5 * dt, 1);
+              applyTrackTransform();
+            }
+          }
+        }
+
+        if (isVideoPiPActive) {
+          drawPiPCanvas();
+        }
+      }
+
+      // Hybrid rAF + Background setInterval(33ms) so PiP NEVER freezes when switching to Native Camera app
+      function rafLoop(ts) {
+        engineStep(ts);
+        requestAnimationFrame(rafLoop);
+      }
+
+      setInterval(() => {
+        if (document.hidden && isVideoPiPActive) {
+          engineStep(performance.now());
+        }
+      }, 33);
+
+      /* =========================================================
+         UNIVERSAL FLOATING PIP (DESKTOP DOCUMENT PIP + MOBILE VIDEO PIP)
+      ========================================================= */
+      async function launchUniversalPiP() {
+        els.floatModal.style.display = 'none';
+
+        // 1. Desktop Chrome/Edge Document PiP (true interactive always-on-top Notch)
+        if ('documentPictureInPicture' in window) {
+          if (docPipWindow && !docPipWindow.closed) {
+            docPipWindow.focus();
+            return;
+          }
+          try {
+            if (state.isEditorOpen) closeEditor();
+            els.settingsPopover.style.display = 'none';
+            docPipWindow = await window.documentPictureInPicture.requestWindow({
+              width: Math.min(state.notchWidth + 16, 520),
+              height: 175
+            });
+
+            Array.from(document.styleSheets).forEach((sheet) => {
+              try {
+                const css = Array.from(sheet.cssRules).map((r) => r.cssText).join('');
+                const style = docPipWindow.document.createElement('style');
+                style.textContent = css;
+                docPipWindow.document.head.appendChild(style);
+              } catch (_) {
+                if (sheet.href) {
+                  const link = docPipWindow.document.createElement('link');
+                  link.rel = 'stylesheet';
+                  link.href = sheet.href;
+                  docPipWindow.document.head.appendChild(link);
+                }
+              }
+            });
+
+            docPipWindow.document.body.style.background = state.darkTheme ? '#121419' : '#fafafc';
+            docPipWindow.document.body.classList.toggle('dark-notch', state.darkTheme);
+            els.notchShell.style.width = '100%';
+            els.notchShell.style.borderRadius = '0';
+            docPipWindow.document.body.appendChild(els.notchShell);
+            showToast('Notch melayang aktif! Posisikan di bawah webcam Anda.');
+
+            docPipWindow.addEventListener('pagehide', () => {
+              els.notchShell.style.width = '';
+              els.notchShell.style.borderRadius = '';
+              document.body.insertBefore(els.notchShell, els.floatingFmtBar);
+              docPipWindow = null;
+            });
+            return;
+          } catch (_) {
+            // Fallback to Video PiP below
+          }
+        }
+
+        // 2. Mobile Android Chrome/Edge (and Safari/others): Live Canvas-to-Video PiP
+        if (!document.pictureInPictureEnabled && !els.pipVideo.webkitSetPresentationMode) {
+          showToast('Browser tidak mendukung PiP. Gunakan Mode Mini (Floating Window HP).');
+          enterMiniMode();
+          return;
+        }
+
+        try {
+          rebuildPiPCanvasLines();
+          drawPiPCanvas();
+          if (!pipStreamInitialized) {
+            const stream = els.pipCanvas.captureStream(30);
+            els.pipVideo.srcObject = stream;
+            pipStreamInitialized = true;
+          }
+
+          await els.pipVideo.play();
+          if (els.pipVideo.requestPictureInPicture) {
+            await els.pipVideo.requestPictureInPicture();
+          } else if (els.pipVideo.webkitSetPresentationMode) {
+            els.pipVideo.webkitSetPresentationMode('picture-in-picture');
+          }
+
+          isVideoPiPActive = true;
+          setupMediaSessionControls();
+          showToast('Jendela Mengambang (PiP) aktif! Sekarang buka Kamera Bawaan HP Anda.');
+        } catch (err) {
+          showToast('Gagal membuka PiP. Coba Mode Mini untuk Jendela Mengambang HP.');
+        }
+      }
+
+      function setupMediaSessionControls() {
+        if (!('mediaSession' in navigator)) return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'NotchPrompt Teleprompter',
+            artist: `Mode ${state.mode.toUpperCase()} · ${state.wpm} WPM`
+          });
+          navigator.mediaSession.setActionHandler('play', () => startPlayback());
+          navigator.mediaSession.setActionHandler('pause', () => pausePlayback());
+          navigator.mediaSession.setActionHandler('previoustrack', () => {
+            if (state.mode === 'voice') {
+              currentWordIdx = Math.max(0, currentWordIdx - 8);
+              updateWordHighlights();
+              scrollToCurrentWord(false);
+            } else {
+              currentScrollY = Math.max(0, currentScrollY - 60);
+              applyTrackTransform();
+            }
+          });
+          navigator.mediaSession.setActionHandler('nexttrack', () => {
+            if (state.mode === 'voice') {
+              currentWordIdx = Math.min(scriptWords.length - 1, currentWordIdx + 8);
+              updateWordHighlights();
+              scrollToCurrentWord(false);
+            } else {
+              currentScrollY = Math.min(maxScrollY, currentScrollY + 60);
+              applyTrackTransform();
+            }
+          });
+        } catch (_) {}
+      }
+
+      els.pipVideo.addEventListener('leavepictureinpicture', () => {
+        isVideoPiPActive = false;
+      });
+
+      /* =========================================================
+         MODE MINI (ZERO-CHROME FLOATING WINDOW HP)
+      ========================================================= */
+      function enterMiniMode() {
+        els.floatModal.style.display = 'none';
+        els.settingsPopover.style.display = 'none';
+        if (state.isEditorOpen) closeEditor();
+        state.isMiniMode = true;
+        document.body.classList.add('mini-mode');
+        requestAnimationFrame(recalcMetrics);
+        showToast('Mode Mini aktif! Gunakan Jendela Mengambang HP di atas Kamera Bawaan.');
+      }
+
+      function exitMiniMode() {
+        state.isMiniMode = false;
+        document.body.classList.remove('mini-mode');
+        requestAnimationFrame(recalcMetrics);
+      }
+
+      /* =========================================================
+         PLAY / PAUSE / MODE / UI SYNC
+      ========================================================= */
+      async function startPlayback() {
+        if (state.isEditorOpen) closeEditor();
+        state.isPlaying = true;
+        if (state.mode === 'voice') {
+          startSpeechRecognition();
+        } else if (state.mode === 'talk') {
+          const ok = await ensureAudioAnalyser();
+          if (!ok) state.isPlaying = false;
+        }
+        syncUI();
+      }
+
+      function pausePlayback() {
+        state.isPlaying = false;
+        stopSimulation();
+        stopSpeechRecognition();
+        if (!isMicTestActive) stopAudioAnalyser();
+        syncUI();
+      }
+
+      function togglePlayPause() {
+        state.isPlaying ? pausePlayback() : startPlayback();
+      }
+
+      function resetToTop() {
+        currentWordIdx = 0;
+        currentScrollY = 0;
+        targetScrollY = 0;
+        lastHeardSnippet = '';
+        updateWordHighlights();
+        applyTrackTransform();
+        updateMicroStatus();
+      }
+
+      function setMode(newMode) {
+        if (state.mode === newMode) return;
+        pausePlayback();
+        state.mode = newMode;
+        hideVoiceBanner();
+        saveState();
+        syncUI();
+        if (newMode === 'voice') {
+          updateWordHighlights();
+          scrollToCurrentWord(true);
+        }
+      }
+
       function syncUI() {
         document.body.classList.toggle('dark-notch', state.darkTheme);
         document.documentElement.style.setProperty('--notch-width', state.notchWidth + 'px');
-        els.prompterContent.style.fontSize = state.fontSize + 'px';
+        els.prompterTrack.style.fontSize = state.fontSize + 'px';
+        els.prompterTrack.classList.toggle('voice-mode', state.mode === 'voice');
+
+        els.btnModeBadge.textContent = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
+        els.btnModeBadge.className = `mode-badge ${state.mode} ml-1`;
 
         els.speedSlider.value = state.wpm;
         els.speedReadout.textContent = `${state.wpm} wpm`;
+        els.miniSpeedLabel.textContent = state.wpm;
         els.fontSizeReadout.textContent = state.fontSize;
         els.widthSlider.value = state.notchWidth;
         els.widthReadout.textContent = `${state.notchWidth}px`;
-        els.btnThemeToggle.textContent = state.darkTheme ? 'On' : 'Off';
+        els.btnThemeToggle.textContent = state.darkTheme ? 'Gelap' : 'Terang';
         els.sensitivitySlider.value = state.sensitivity;
-        els.sensitivityVal.textContent = state.sensitivity < 35 ? 'Tinggi' : state.sensitivity < 70 ? 'Sedang' : 'Rendah';
+        els.sensitivityVal.textContent = state.sensitivity < 35 ? 'Tinggi' : state.sensitivity < 68 ? 'Sedang' : 'Rendah';
+        els.meterThreshold.style.left = `${state.sensitivity}%`;
         els.voiceLangSelect.value = state.voiceLang;
+        els.modeDescription.textContent = MODE_DESCRIPTIONS[state.mode];
 
-        // Segmented mode buttons
         document.querySelectorAll('.seg-btn').forEach((btn) => {
           btn.classList.remove('active-manual', 'active-talk', 'active-voice');
-          if (btn.dataset.mode === state.mode) {
-            btn.classList.add(`active-${state.mode}`);
-          }
+          if (btn.dataset.mode === state.mode) btn.classList.add(`active-${state.mode}`);
         });
 
-        // Contextual settings rows
-        els.micSection.classList.toggle('hidden', state.mode === 'manual');
-        els.sensitivityRow.classList.toggle('hidden', state.mode !== 'talk');
-        els.voiceLangRow.classList.toggle('hidden', state.mode !== 'voice');
-
-        // Play/Pause icon
+        els.voiceOptionsRow.classList.toggle('hidden', state.mode !== 'voice');
         els.iconPlay.classList.toggle('hidden', state.isPlaying);
         els.iconPause.classList.toggle('hidden', !state.isPlaying);
         els.btnPlayPause.classList.toggle('active', state.isPlaying);
-        els.btnMicToggle.classList.toggle('mic-live', isMicListening);
+        els.micIndicator.classList.toggle('live', isVoiceListening || isAudioEngineActive || Boolean(simTimer));
 
         updateMicroStatus();
-        updateEditorStats();
+        rebuildPiPCanvasLines();
+        requestAnimationFrame(recalcMetrics);
       }
 
       function updateMicroStatus() {
         els.talkDots.classList.add('hidden');
         if (state.mode === 'manual') {
-          if (state.isPlaying && state.isHoverPaused) {
-            els.microStatusText.textContent = 'Paused while the pointer is here';
-          } else {
-            els.microStatusText.textContent = `Manual · ${state.wpm} wpm`;
-          }
+          els.microStatusText.textContent = (state.isPlaying && state.isHoverPaused)
+            ? 'Dijeda saat kursor di sini'
+            : `Manual · ${state.wpm} wpm`;
         } else if (state.mode === 'talk') {
           els.talkDots.classList.remove('hidden');
-          els.microStatusText.textContent = isMicListening ? 'Moves while you speak' : 'Klik ikon Mic atau Play untuk mulai Talk';
+          els.microStatusText.textContent = state.isPlaying
+            ? 'Bergerak saat Anda berbicara'
+            : 'Talk · Tekan Play untuk mulai';
         } else if (state.mode === 'voice') {
-          els.talkDots.classList.remove('hidden');
-          els.microStatusText.textContent = isMicListening
-            ? (lastSpokenWord ? `Voice aktif · "${lastSpokenWord}"` : 'Voice tracking active...')
-            : 'Klik ikon Mic atau Play untuk mulai Voice';
+          if (!state.isPlaying) {
+            els.microStatusText.textContent = '🎙️ Tekan Play untuk mulai Voice Tracking';
+          } else if (lastHeardSnippet) {
+            els.microStatusText.textContent = `🎙️ Terdengar: "${lastHeardSnippet}"`;
+          } else {
+            els.microStatusText.textContent = '🎙️ Menunggu suara...';
+          }
         }
       }
 
       function positionSettingsPopover() {
         if (els.settingsPopover.style.display !== 'block') return;
         const rect = els.notchShell.getBoundingClientRect();
-        const popW = els.settingsPopover.offsetWidth || 278;
+        const popW = els.settingsPopover.offsetWidth || 300;
         const vw = window.innerWidth;
-
-        // Place beside notch on wide screens, below centered on mobile
-        if (vw - rect.right >= popW + 20) {
+        if (vw - rect.right >= popW + 16) {
           els.settingsPopover.style.left = `${rect.right + 12}px`;
-          els.settingsPopover.style.top = `10px`;
+          els.settingsPopover.style.top = '10px';
           els.settingsPopover.style.transform = 'none';
         } else {
           els.settingsPopover.style.left = '50%';
@@ -1158,267 +2092,18 @@
       }
 
       /* =========================================================
-         SCROLLING ENGINE (60FPS CALIBRATED TO WPM)
-      ========================================================= */
-      function getPixelsPerSecond() {
-        const words = Math.max(getPlainWordCount(state.scriptHTML), 10);
-        const scrollable = Math.max(els.prompterViewport.scrollHeight - els.prompterViewport.clientHeight, 120);
-        const totalSeconds = (words / state.wpm) * 60;
-        return scrollable / Math.max(totalSeconds, 1);
-      }
-
-      function scrollLoop(ts) {
-        if (!lastFrameTime) lastFrameTime = ts;
-        const dt = Math.min((ts - lastFrameTime) / 1000, 0.1);
-        lastFrameTime = ts;
-
-        let shouldScroll = false;
-
-        if (state.mode === 'manual') {
-          shouldScroll = state.isPlaying && !state.isHoverPaused && !state.isEditorOpen;
-        } else if (state.mode === 'talk') {
-          if (isMicListening && analyser) {
-            const buf = new Uint8Array(analyser.fftSize);
-            analyser.getByteTimeDomainData(buf);
-            let sum = 0;
-            for (let i = 0; i < buf.length; i++) {
-              const v = (buf[i] - 128) / 128;
-              sum += v * v;
-            }
-            const rms = Math.sqrt(sum / buf.length);
-            // Map sensitivity slider (1..100) to threshold (0.012 .. 0.08)
-            const threshold = 0.012 + (state.sensitivity / 100) * 0.068;
-
-            // Animate 4 reactive blue dots
-            const dots = els.talkDots.children;
-            const norm = Math.min(rms / (threshold * 2.2), 1);
-            for (let d = 0; d < dots.length; d++) {
-              const wave = Math.sin(ts / 90 + d * 1.3) * 0.35 + 0.65;
-              const h = 4 + Math.round(norm * wave * 11);
-              dots[d].style.height = `${h}px`;
-            }
-
-            if (rms > threshold) {
-              talkActiveUntil = ts + 420; // ~420ms release hold
-            }
-            shouldScroll = ts < talkActiveUntil && !state.isEditorOpen;
-          }
-        }
-
-        if (shouldScroll) {
-          const pxPerSec = getPixelsPerSecond();
-          const vp = els.prompterViewport;
-          vp.scrollTop += pxPerSec * dt;
-          if (vp.scrollTop + vp.clientHeight >= vp.scrollHeight - 2) {
-            if (state.mode === 'manual') {
-              state.isPlaying = false;
-              syncUI();
-            }
-          }
-        }
-
-        rafId = requestAnimationFrame(scrollLoop);
-      }
-
-      /* =========================================================
-         MICROPHONE, TALK MODE & VOICE TRACKING
-      ========================================================= */
-      async function populateMicrophones() {
-        try {
-          if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-          const devices = await navigator.mediaDevices.enumerateDevices();
-          const mics = devices.filter((d) => d.kind === 'audioinput');
-          els.micSelect.innerHTML = '';
-          if (mics.length === 0) {
-            els.micSelect.innerHTML = '<option value="default">Default Microphone</option>';
-            return;
-          }
-          mics.forEach((m, idx) => {
-            const opt = document.createElement('option');
-            opt.value = m.deviceId;
-            opt.textContent = m.label || `Microphone ${idx + 1}`;
-            els.micSelect.appendChild(opt);
-          });
-          els.micSelect.value = state.selectedMicId;
-        } catch (err) {
-          console.warn('Enumerate mic gagal:', err);
-        }
-      }
-
-      function stopAudioEngines() {
-        isMicListening = false;
-        if (micStream) {
-          micStream.getTracks().forEach((t) => t.stop());
-          micStream = null;
-        }
-        if (audioCtx) {
-          audioCtx.close().catch(() => {});
-          audioCtx = null;
-          analyser = null;
-        }
-        if (recognition) {
-          try { recognition.onend = null; recognition.stop(); } catch (_) {}
-          recognition = null;
-        }
-        syncUI();
-      }
-
-      async function startTalkEngine() {
-        stopAudioEngines();
-        try {
-          const constraints = {
-            audio: state.selectedMicId && state.selectedMicId !== 'default'
-              ? { deviceId: { exact: state.selectedMicId } }
-              : true
-          };
-          micStream = await navigator.mediaDevices.getUserMedia(constraints);
-          await populateMicrophones();
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const source = audioCtx.createMediaStreamSource(micStream);
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 512;
-          source.connect(analyser);
-          isMicListening = true;
-          state.isPlaying = true;
-          syncUI();
-          showToast('Mode Talk aktif — teks berjalan saat Anda berbicara');
-        } catch (err) {
-          showToast('Izin mikrofon ditolak atau tidak tersedia.');
-          state.isPlaying = false;
-          syncUI();
-        }
-      }
-
-      function startVoiceEngine() {
-        stopAudioEngines();
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          showToast('Browser ini belum mendukung Web Speech API. Gunakan mode Talk atau Manual.');
-          state.isPlaying = false;
-          syncUI();
-          return;
-        }
-        renderPrompterScript();
-        try {
-          recognition = new SpeechRec();
-          recognition.lang = state.voiceLang;
-          recognition.continuous = true;
-          recognition.interimResults = true;
-
-          recognition.onstart = () => {
-            isMicListening = true;
-            state.isPlaying = true;
-            syncUI();
-            showToast('Mode Voice aktif — mulai membaca naskah Anda');
-          };
-
-          recognition.onresult = (event) => {
-            let transcript = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-              transcript += ' ' + event.results[i][0].transcript;
-            }
-            const spokenTokens = transcript.trim().split(/\s+/).map(normalizeWord).filter(Boolean);
-            if (!spokenTokens.length) return;
-            lastSpokenWord = spokenTokens[spokenTokens.length - 1];
-
-            // Forward sliding window match (up to 10 words ahead)
-            const windowEnd = Math.min(voiceCursor + 10, voiceWords.length);
-            for (let t = Math.max(0, spokenTokens.length - 3); t < spokenTokens.length; t++) {
-              const token = spokenTokens[t];
-              if (token.length < 2) continue;
-              for (let i = voiceCursor; i < windowEnd; i++) {
-                const target = voiceWords[i].clean;
-                if (target === token || (target.length > 3 && target.startsWith(token.slice(0, 4)))) {
-                  for (let k = voiceCursor; k < i; k++) {
-                    voiceWords[k].el.classList.remove('current');
-                    voiceWords[k].el.classList.add('spoken');
-                  }
-                  if (voiceWords[voiceCursor]) voiceWords[voiceCursor].el.classList.remove('current');
-                  voiceCursor = i;
-                  const activeEl = voiceWords[i].el;
-                  activeEl.classList.add('current');
-                  // Smooth scroll to center active word
-                  const targetTop = activeEl.offsetTop - els.prompterViewport.clientHeight / 2 + 12;
-                  els.prompterViewport.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-                  break;
-                }
-              }
-            }
-            updateMicroStatus();
-          };
-
-          recognition.onerror = (e) => {
-            if (e.error === 'not-allowed') {
-              showToast('Izin mikrofon ditolak untuk mode Voice.');
-              stopAudioEngines();
-              state.isPlaying = false;
-              syncUI();
-            }
-          };
-
-          recognition.onend = () => {
-            if (isMicListening && state.mode === 'voice' && state.isPlaying) {
-              try { recognition.start(); } catch (_) {}
-            }
-          };
-
-          recognition.start();
-        } catch (err) {
-          showToast('Gagal memulai Voice tracking.');
-          stopAudioEngines();
-        }
-      }
-
-      function togglePlayPause() {
-        if (state.isEditorOpen) closeEditor();
-        if (state.mode === 'manual') {
-          state.isPlaying = !state.isPlaying;
-          syncUI();
-        } else if (state.mode === 'talk') {
-          if (isMicListening) {
-            stopAudioEngines();
-            state.isPlaying = false;
-            syncUI();
-          } else {
-            startTalkEngine();
-          }
-        } else if (state.mode === 'voice') {
-          if (isMicListening) {
-            stopAudioEngines();
-            state.isPlaying = false;
-            syncUI();
-          } else {
-            startVoiceEngine();
-          }
-        }
-      }
-
-      function setMode(newMode) {
-        if (state.mode === newMode) return;
-        stopAudioEngines();
-        state.mode = newMode;
-        state.isPlaying = false;
-        renderPrompterScript();
-        saveState();
-        syncUI();
-        if (newMode === 'talk') startTalkEngine();
-        if (newMode === 'voice') startVoiceEngine();
-      }
-
-      /* =========================================================
-         EDITOR & FLOATING FORMATTING TOOLBAR
+         RICH TEXT EDITOR & FLOATING TOOLBAR
       ========================================================= */
       function openEditor() {
+        pausePlayback();
         state.isEditorOpen = true;
-        state.isPlaying = false;
-        stopAudioEngines();
         els.notchShell.classList.add('expanded');
         els.compactBody.classList.add('hidden');
         els.editorBody.classList.remove('hidden');
         els.scriptEditor.innerHTML = state.scriptHTML;
         els.settingsPopover.style.display = 'none';
         syncUI();
-        setTimeout(() => els.scriptEditor.focus(), 80);
+        setTimeout(() => els.scriptEditor.focus(), 60);
       }
 
       function closeEditor() {
@@ -1430,6 +2115,7 @@
         els.compactBody.classList.remove('hidden');
         els.floatingFmtBar.style.display = 'none';
         renderPrompterScript();
+        resetToTop();
         syncUI();
       }
 
@@ -1444,21 +2130,20 @@
           return;
         }
         const rect = sel.getRangeAt(0).getBoundingClientRect();
-        if (rect.width === 0) {
+        if (!rect.width) {
           els.floatingFmtBar.style.display = 'none';
           return;
         }
         els.floatingFmtBar.style.display = 'flex';
         els.floatingFmtBar.style.left = `${rect.left + rect.width / 2}px`;
         els.floatingFmtBar.style.top = `${Math.max(46, rect.top - 8)}px`;
-
         els.floatingFmtBar.querySelectorAll('.fmt-btn').forEach((b) => {
           b.classList.toggle('active', document.queryCommandState(b.dataset.cmd));
         });
       }
 
       /* =========================================================
-         CAMERA VIDEO & PHOTO RECORDING (HP & LAPTOP)
+         OPTIONAL IN-APP CAMERA STUDIO
       ========================================================= */
       async function startCamera() {
         stopCamera();
@@ -1472,8 +2157,8 @@
           els.cameraStage.style.display = 'block';
           els.cameraControls.style.display = 'flex';
           els.studioStage.style.display = 'none';
-        } catch (err) {
-          showToast('Tidak dapat mengakses kamera. Pastikan izin kamera & mikrofon aktif.');
+        } catch (_) {
+          showToast('Izin kamera ditolak.');
           switchWorkspace('studio');
         }
       }
@@ -1489,26 +2174,35 @@
         els.cameraControls.style.display = 'none';
       }
 
-      function startRecording() {
+      async function toggleRecording() {
+        if (state.isRecording) {
+          stopRecording();
+          return;
+        }
         if (!camStream) return;
+        // Countdown 3-2-1
+        els.countdownOverlay.style.display = 'flex';
+        for (let c = 3; c >= 1; c--) {
+          els.countdownNum.textContent = c;
+          await new Promise((r) => setTimeout(r, 800));
+        }
+        els.countdownOverlay.style.display = 'none';
+
         try {
           recordedChunks = [];
-          const mime = MediaRecorder.isTypeSupported('video/mp4')
-            ? 'video/mp4'
-            : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+          const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
           mediaRecorder = new MediaRecorder(camStream, { mimeType: mime });
-          mediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-          };
+          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
           mediaRecorder.onstop = () => {
             const blob = new Blob(recordedChunks, { type: mime });
             const url = URL.createObjectURL(blob);
+            const filename = `notchprompt-${Date.now()}.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
+            addToGallery('video', url, filename);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `notchprompt-video-${Date.now()}.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
+            a.download = filename;
             a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 5000);
-            showToast('Video berhasil disimpan!');
+            showToast('Video tersimpan!');
           };
           mediaRecorder.start();
           state.isRecording = true;
@@ -1518,23 +2212,21 @@
           els.recBtnLabel.textContent = 'Stop';
           recInterval = setInterval(() => {
             recSeconds++;
-            const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
-            const s = String(recSeconds % 60).padStart(2, '0');
-            els.recTimer.textContent = `${m}:${s}`;
+            els.recTimer.textContent = `${String(Math.floor(recSeconds / 60)).padStart(2, '0')}:${String(recSeconds % 60).padStart(2, '0')}`;
           }, 1000);
-        } catch (err) {
-          showToast('Gagal memulai perekaman video.');
+          if (!state.isPlaying) startPlayback();
+        } catch (_) {
+          showToast('Gagal merekam video.');
         }
       }
 
       function stopRecording() {
-        if (mediaRecorder && state.isRecording) {
-          mediaRecorder.stop();
-        }
+        if (mediaRecorder && state.isRecording) mediaRecorder.stop();
         state.isRecording = false;
         clearInterval(recInterval);
         els.recBadge.classList.add('hidden');
         els.recBtnLabel.textContent = 'Rekam';
+        if (state.isPlaying) pausePlayback();
       }
 
       function capturePhoto() {
@@ -1548,11 +2240,20 @@
           ctx.scale(-1, 1);
         }
         ctx.drawImage(els.cameraVideo, 0, 0, canvas.width, canvas.height);
-        const link = document.createElement('a');
-        link.download = `notchprompt-foto-${Date.now()}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 0.92);
-        link.click();
-        showToast('Foto bersih (tanpa Notch) berhasil disimpan!');
+        const url = canvas.toDataURL('image/jpeg', 0.92);
+        const filename = `notchprompt-foto-${Date.now()}.jpg`;
+        addToGallery('photo', url, filename);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        showToast('Foto tersimpan!');
+      }
+
+      function addToGallery(type, url, filename) {
+        sessionMedia.unshift({ type, url, filename });
+        els.galleryCount.textContent = sessionMedia.length;
+        els.btnOpenGallery.classList.remove('hidden');
       }
 
       function switchWorkspace(target) {
@@ -1568,215 +2269,174 @@
       }
 
       /* =========================================================
-         DOCUMENT PICTURE-IN-PICTURE (ZOOM / GOOGLE MEET POP-OUT)
-      ========================================================= */
-      async function openDocumentPiP() {
-        if (!('documentPictureInPicture' in window)) {
-          els.helpModal.style.display = 'flex';
-          showToast('Pop-out melayang hanya tersedia di Chrome/Edge Desktop.');
-          return;
-        }
-        if (pipWindow && !pipWindow.closed) {
-          pipWindow.focus();
-          return;
-        }
-        try {
-          if (state.isEditorOpen) closeEditor();
-          els.settingsPopover.style.display = 'none';
-          pipWindow = await window.documentPictureInPicture.requestWindow({
-            width: Math.min(state.notchWidth + 16, 520),
-            height: 158
-          });
-
-          // Copy styles into PiP window
-          Array.from(document.styleSheets).forEach((sheet) => {
-            try {
-              const cssRules = Array.from(sheet.cssRules).map((r) => r.cssText).join('');
-              const style = pipWindow.document.createElement('style');
-              style.textContent = cssRules;
-              pipWindow.document.head.appendChild(style);
-            } catch (_) {
-              if (sheet.href) {
-                const link = pipWindow.document.createElement('link');
-                link.rel = 'stylesheet';
-                link.href = sheet.href;
-                pipWindow.document.head.appendChild(link);
-              }
-            }
-          });
-
-          pipWindow.document.body.style.background = state.darkTheme ? '#14161c' : '#fafafc';
-          pipWindow.document.body.classList.toggle('dark-notch', state.darkTheme);
-          els.notchShell.style.width = '100%';
-          els.notchShell.style.borderRadius = '0';
-          pipWindow.document.body.appendChild(els.notchShell);
-          showToast('Notch melayang aktif! Posisikan tepat di bawah webcam Anda.');
-
-          pipWindow.addEventListener('pagehide', () => {
-            els.notchShell.style.width = '';
-            els.notchShell.style.borderRadius = '';
-            document.body.insertBefore(els.notchShell, els.floatingFmtBar);
-            pipWindow = null;
-          });
-        } catch (err) {
-          showToast('Gagal membuka jendela Pop-out Melayang.');
-        }
-      }
-
-      /* =========================================================
          EVENT LISTENERS
       ========================================================= */
+      // Desktop-only fine mouse hover pause (never stuck on mobile touch!)
+      if (isDesktopFineHover) {
+        els.notchShell.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse' && state.mode === 'manual' && state.isPlaying && !state.isEditorOpen) {
+            state.isHoverPaused = true;
+            updateMicroStatus();
+          }
+        });
+        els.notchShell.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse' && state.isHoverPaused) {
+            state.isHoverPaused = false;
+            updateMicroStatus();
+          }
+        });
+      }
+
+      // Click any word to jump + drag to scroll
+      let dragActive = false, dragStartY = 0, dragStartScrollY = 0, dragMoved = false;
+
+      els.prompterViewport.addEventListener('pointerdown', (e) => {
+        dragActive = true;
+        dragMoved = false;
+        dragStartY = e.clientY;
+        dragStartScrollY = currentScrollY;
+      });
+
+      els.prompterViewport.addEventListener('pointermove', (e) => {
+        if (!dragActive) return;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dy) > 6) dragMoved = true;
+        if (dragMoved) {
+          currentScrollY = Math.min(Math.max(dragStartScrollY - dy, 0), maxScrollY);
+          targetScrollY = currentScrollY;
+          applyTrackTransform();
+        }
+      });
+
+      els.prompterViewport.addEventListener('pointerup', (e) => {
+        if (!dragActive) return;
+        dragActive = false;
+        if (!dragMoved) {
+          const wordEl = e.target.closest('.tp-word');
+          if (wordEl && state.mode === 'voice') {
+            currentWordIdx = Number(wordEl.dataset.idx) || 0;
+            updateWordHighlights();
+            scrollToCurrentWord(false);
+          } else {
+            togglePlayPause();
+          }
+        }
+      });
+
+      els.prompterViewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        currentScrollY = Math.min(Math.max(currentScrollY + e.deltaY * 0.6, 0), maxScrollY);
+        targetScrollY = currentScrollY;
+        applyTrackTransform();
+      }, { passive: false });
+
+      // Notch Header Controls
       els.btnCollapseNotch.addEventListener('click', () => {
         state.isCollapsed = true;
         els.notchShell.style.display = 'none';
         els.settingsPopover.style.display = 'none';
         els.collapsedPill.style.display = 'inline-flex';
       });
-
       els.collapsedPill.addEventListener('click', () => {
         state.isCollapsed = false;
         els.collapsedPill.style.display = 'none';
         els.notchShell.style.display = 'block';
       });
-
       els.btnPlayPause.addEventListener('click', togglePlayPause);
-
-      els.btnResetScroll.addEventListener('click', () => {
-        els.prompterViewport.scrollTo({ top: 0, behavior: 'smooth' });
-        voiceCursor = 0;
-        if (state.mode === 'voice') renderPrompterScript();
+      els.btnResetScroll.addEventListener('click', resetToTop);
+      els.btnModeBadge.addEventListener('click', () => {
+        const order = ['voice', 'talk', 'manual'];
+        setMode(order[(order.indexOf(state.mode) + 1) % order.length]);
       });
-
-      els.btnToggleEditor.addEventListener('click', () => {
-        state.isEditorOpen ? closeEditor() : openEditor();
-      });
-
-      els.btnDoneEditor.addEventListener('click', () => {
-        closeEditor();
-        els.prompterViewport.scrollTop = 0;
-      });
-
-      els.btnMicToggle.addEventListener('click', () => {
-        if (state.mode === 'manual') {
-          setMode('talk');
-        } else {
-          togglePlayPause();
-        }
-      });
-
+      els.btnToggleEditor.addEventListener('click', () => (state.isEditorOpen ? closeEditor() : openEditor()));
+      els.btnDoneEditor.addEventListener('click', closeEditor);
+      els.btnQuickFloat.addEventListener('click', () => (els.floatModal.style.display = 'flex'));
       els.btnSettings.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isOpen = els.settingsPopover.style.display === 'block';
-        els.settingsPopover.style.display = isOpen ? 'none' : 'block';
-        if (!isOpen) positionSettingsPopover();
+        const open = els.settingsPopover.style.display === 'block';
+        els.settingsPopover.style.display = open ? 'none' : 'block';
+        if (!open) positionSettingsPopover();
       });
 
-      // Auto-Pause on Hover (Manual mode)
-      els.notchShell.addEventListener('mouseenter', () => {
-        if (state.mode === 'manual' && state.isPlaying && !state.isEditorOpen) {
-          state.isHoverPaused = true;
-          updateMicroStatus();
-        }
+      // Voice Simulation buttons
+      els.btnSimVoice.addEventListener('click', toggleVoiceSimulation);
+      els.btnSimVoiceSettings.addEventListener('click', toggleVoiceSimulation);
+
+      // Mode Mini controls
+      els.btnMiniSpeedDown.addEventListener('click', () => {
+        state.wpm = Math.max(30, state.wpm - 10);
+        saveState();
+        syncUI();
       });
-
-      els.notchShell.addEventListener('mouseleave', () => {
-        if (state.isHoverPaused) {
-          state.isHoverPaused = false;
-          updateMicroStatus();
-        }
+      els.btnMiniSpeedUp.addEventListener('click', () => {
+        state.wpm = Math.min(250, state.wpm + 10);
+        saveState();
+        syncUI();
       });
+      els.btnExitMini.addEventListener('click', exitMiniMode);
 
-      // Touch tap on prompter viewport toggles play/pause
-      let touchStartY = 0;
-      els.prompterViewport.addEventListener('touchstart', (e) => {
-        touchStartY = e.touches[0].clientY;
-      }, { passive: true });
-
-      els.prompterViewport.addEventListener('touchend', (e) => {
-        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-        if (dy < 8) togglePlayPause();
-      });
-
-      // Settings controls
+      // Settings Controls
       document.querySelectorAll('.seg-btn').forEach((btn) => {
         btn.addEventListener('click', () => setMode(btn.dataset.mode));
       });
-
+      els.voiceLangSelect.addEventListener('change', (e) => {
+        state.voiceLang = e.target.value;
+        saveState();
+        if (state.mode === 'voice' && state.isPlaying) startSpeechRecognition();
+      });
+      els.sensitivitySlider.addEventListener('input', (e) => {
+        state.sensitivity = Number(e.target.value);
+        saveState();
+        syncUI();
+      });
+      els.btnTestMic.addEventListener('click', async () => {
+        if (isMicTestActive) {
+          isMicTestActive = false;
+          els.btnTestMic.textContent = 'Test Mic';
+          els.micTestStatus.textContent = 'Uji volume suara ruangan';
+          if (!state.isPlaying) stopAudioAnalyser(true);
+        } else {
+          const ok = await ensureAudioAnalyser();
+          if (ok) {
+            isMicTestActive = true;
+            els.btnTestMic.textContent = 'Stop Test';
+            els.micTestStatus.textContent = 'Bicara untuk melihat bar suara...';
+          }
+        }
+      });
       els.speedSlider.addEventListener('input', (e) => {
         state.wpm = Number(e.target.value);
         saveState();
         syncUI();
       });
-
       els.btnFontMinus.addEventListener('click', () => {
         state.fontSize = Math.max(12, state.fontSize - 1);
         saveState();
         syncUI();
       });
-
       els.btnFontPlus.addEventListener('click', () => {
-        state.fontSize = Math.min(32, state.fontSize + 1);
+        state.fontSize = Math.min(36, state.fontSize + 1);
         saveState();
         syncUI();
       });
-
-      els.btnThemeToggle.addEventListener('click', () => {
-        state.darkTheme = !state.darkTheme;
-        saveState();
-        syncUI();
-      });
-
       els.widthSlider.addEventListener('input', (e) => {
         state.notchWidth = Number(e.target.value);
         saveState();
         syncUI();
         positionSettingsPopover();
       });
-
-      els.sensitivitySlider.addEventListener('input', (e) => {
-        state.sensitivity = Number(e.target.value);
+      els.btnThemeToggle.addEventListener('click', () => {
+        state.darkTheme = !state.darkTheme;
         saveState();
         syncUI();
       });
 
-      els.voiceLangSelect.addEventListener('change', (e) => {
-        state.voiceLang = e.target.value;
-        saveState();
-        if (state.mode === 'voice' && isMicListening) startVoiceEngine();
-      });
-
-      els.micSelect.addEventListener('change', (e) => {
-        state.selectedMicId = e.target.value;
-        if (state.mode === 'talk' && isMicListening) startTalkEngine();
-      });
-
-      els.btnShowMeNotch.addEventListener('click', () => {
-        if (state.isCollapsed) els.collapsedPill.click();
-        els.notchShell.classList.add('pulse-highlight');
-        setTimeout(() => els.notchShell.classList.remove('pulse-highlight'), 1200);
-      });
-
-      els.btnOpenNotchFromSettings.addEventListener('click', openEditor);
-      els.btnOpenHelp.addEventListener('click', () => {
-        els.settingsPopover.style.display = 'none';
-        els.helpModal.style.display = 'flex';
-      });
-      els.btnCloseHelp.addEventListener('click', () => {
-        els.helpModal.style.display = 'none';
-      });
-      els.helpModal.addEventListener('click', (e) => {
-        if (e.target === els.helpModal) els.helpModal.style.display = 'none';
-      });
-
-      // Editor formatting & actions
+      // Editor events
       els.scriptEditor.addEventListener('input', () => {
         state.scriptHTML = els.scriptEditor.innerHTML;
         saveState();
-        updateEditorStats();
       });
-
       document.addEventListener('selectionchange', updateFloatingToolbar);
-
       document.querySelectorAll('[data-cmd]').forEach((btn) => {
         btn.addEventListener('mousedown', (e) => {
           e.preventDefault();
@@ -1786,51 +2446,60 @@
           updateFloatingToolbar();
         });
       });
-
       els.btnClearScript.addEventListener('click', () => {
         els.scriptEditor.innerHTML = '';
         state.scriptHTML = '';
         saveState();
-        updateEditorStats();
         els.scriptEditor.focus();
       });
-
       els.btnResetSample.addEventListener('click', () => {
         els.scriptEditor.innerHTML = DEFAULT_SCRIPT_HTML;
         state.scriptHTML = DEFAULT_SCRIPT_HTML;
         saveState();
-        updateEditorStats();
       });
 
-      // Dock & Camera Controls
+      // Floating Modal, Hero & Dock
+      els.btnHeroFloatPiP.addEventListener('click', launchUniversalPiP);
+      els.btnHeroMiniMode.addEventListener('click', enterMiniMode);
       els.dockStudio.addEventListener('click', () => switchWorkspace('studio'));
+      els.dockFloat.addEventListener('click', () => (els.floatModal.style.display = 'flex'));
+      els.dockMini.addEventListener('click', enterMiniMode);
       els.dockCamera.addEventListener('click', () => switchWorkspace('camera'));
-      els.dockPip.addEventListener('click', openDocumentPiP);
+      els.btnCloseFloatModal.addEventListener('click', () => (els.floatModal.style.display = 'none'));
+      els.floatModal.addEventListener('click', (e) => { if (e.target === els.floatModal) els.floatModal.style.display = 'none'; });
+      els.btnLaunchPiPNow.addEventListener('click', launchUniversalPiP);
+      els.btnLaunchMiniFromModal.addEventListener('click', enterMiniMode);
 
+      // Camera Studio controls
       els.btnSwitchCam.addEventListener('click', () => {
         state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
         startCamera();
       });
-
       els.btnMirrorCam.addEventListener('click', () => {
         state.isMirrored = !state.isMirrored;
         els.btnMirrorCam.textContent = `Mirror: ${state.isMirrored ? 'On' : 'Off'}`;
         els.cameraVideo.classList.toggle('mirrored', state.isMirrored && state.facingMode === 'user');
       });
-
-      els.btnRecordVideo.addEventListener('click', () => {
-        state.isRecording ? stopRecording() : startRecording();
-      });
-
+      els.btnRecordVideo.addEventListener('click', toggleRecording);
       els.btnCapturePhoto.addEventListener('click', capturePhoto);
+      els.btnOpenGallery.addEventListener('click', () => {
+        els.galleryList.innerHTML = sessionMedia.map((m) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-semibold">${m.type === 'video' ? '🎥 Video' : '📷 Foto'}</span>
+              <a href="${m.url}" download="${m.filename}" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold">Unduh</a>
+            </div>
+            ${m.type === 'video' ? `<video src="${m.url}" controls class="w-full rounded-lg max-h-48 bg-black"></video>` : `<img src="${m.url}" class="w-full rounded-lg max-h-48 object-cover" />`}
+          </div>
+        `).join('');
+        els.galleryModal.style.display = 'flex';
+      });
+      els.btnCloseGallery.addEventListener('click', () => (els.galleryModal.style.display = 'none'));
+      els.galleryModal.addEventListener('click', (e) => { if (e.target === els.galleryModal) els.galleryModal.style.display = 'none'; });
 
-      // Click outside closes Settings popover
+      // Outside click closes Settings
       document.addEventListener('click', (e) => {
-        if (
-          els.settingsPopover.style.display === 'block' &&
-          !els.settingsPopover.contains(e.target) &&
-          !els.btnSettings.contains(e.target)
-        ) {
+        if (els.settingsPopover.style.display === 'block' && !els.settingsPopover.contains(e.target) && !els.btnSettings.contains(e.target)) {
           els.settingsPopover.style.display = 'none';
         }
       });
@@ -1839,39 +2508,41 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           els.settingsPopover.style.display = 'none';
-          els.helpModal.style.display = 'none';
+          els.floatModal.style.display = 'none';
+          els.galleryModal.style.display = 'none';
           return;
         }
         if (state.isEditorOpen) return;
-
         if (e.code === 'Space') {
           e.preventDefault();
           togglePlayPause();
         } else if (e.key === 'ArrowRight') {
           e.preventDefault();
-          state.wpm = Math.min(260, state.wpm + 5);
+          state.wpm = Math.min(250, state.wpm + 10);
           saveState();
           syncUI();
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          state.wpm = Math.max(40, state.wpm - 5);
+          state.wpm = Math.max(30, state.wpm - 10);
           saveState();
           syncUI();
         } else if (e.key.toLowerCase() === 'r') {
-          els.prompterViewport.scrollTo({ top: 0, behavior: 'smooth' });
+          resetToTop();
         }
       });
 
-      window.addEventListener('resize', positionSettingsPopover);
+      window.addEventListener('resize', () => {
+        recalcMetrics();
+        positionSettingsPopover();
+      });
 
       /* =========================================================
-         INITIALIZATION
+         INIT
       ========================================================= */
       loadState();
       renderPrompterScript();
-      populateMicrophones();
       syncUI();
-      rafId = requestAnimationFrame(scrollLoop);
+      requestAnimationFrame(rafLoop);
     })();
   </script>
 </body>
